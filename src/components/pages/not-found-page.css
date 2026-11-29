@@ -1,0 +1,4 @@
+/* The 404 block fills the screen under the site header; the footer would only sit below the fold. */
+.obsidianui-404-page { --obsidianui-404-offset: var(--site-header-height); }
+
+body:has(.obsidianui-404-page) .site-footer { display: none; }

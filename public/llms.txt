@@ -1,0 +1,63 @@
+# ObsidianUI
+
+> Open-source React components with complete source downloads, usage examples, and interactive previews.
+
+Platform Partners - Vercel [ Hosting Sponsor ] & Tracwell [Analytics Sponsor ]
+
+Use ObsidianUI to add buttons, navigation, galleries, scroll animations, text streams, and interface details to React interfaces. The source is yours to customize. Public reads require no account, API key, or JavaScript.
+
+For installation, GET /r/registry.json, choose an existing item name, then GET /r/{name}.json. Copy every files[].content to its resolved files[].target and install the listed dependencies. Target prefixes @ui/, @components/, @lib/, and @hooks/ resolve through your project's components.json aliases; do not create literal @-named directories. Preserve CSS files, client directives, and required local helpers. Replace remote demo assets as appropriate. The documented CLI is npx shadcn@latest add "https://www.obsidianui.dev/r/{name}.json". Read the agent guide before changing project files.
+
+Request any published page with Accept: text/markdown or read its direct Markdown URL. /llm.txt is an identical compatibility alias of this /llms.txt index. The repository has a local stdio MCP resource server (npm run mcp), not a hosted HTTP MCP endpoint. ObsidianUI is MIT licensed; preserve applicable notices and respect third-party package and asset licenses.
+
+## When to use
+
+- [Agent instructions](https://www.obsidianui.dev/agent-instructions.md): Choose components for React UI tasks, retrieve complete manifests, resolve file targets, install dependencies, and handle missing resources.
+
+## Developer resources
+
+- [Developer portal](https://www.obsidianui.dev/markdown/developers.md): ObsidianUI documentation, registry downloads, API, authentication, and MCP entry points.
+- [API documentation](https://www.obsidianui.dev/markdown/api.md): Read-only registry and Markdown HTTP endpoints.
+- [OpenAPI specification](https://www.obsidianui.dev/openapi.json): Machine-readable HTTP API contract.
+- [Authentication](https://www.obsidianui.dev/markdown/authentication.md): Public read access requires no credentials.
+- [MCP server](https://www.obsidianui.dev/markdown/mcp.md): Local stdio resources/list and resources/read at obsidian://{name}.
+- [Registry catalogue](https://www.obsidianui.dev/r/registry.json): JSON manifest index for every component.
+- [Sitemap](https://www.obsidianui.dev/sitemap.xml): Published page discovery.
+
+## Getting started
+
+- [Install Next.js](https://www.obsidianui.dev/markdown/docs/installation.md): ObsidianUI setup documentation.
+- [Install Tailwind CSS](https://www.obsidianui.dev/markdown/docs/install-tailwind.md): ObsidianUI setup documentation.
+- [Add utilities](https://www.obsidianui.dev/markdown/docs/add-utilities.md): ObsidianUI setup documentation.
+- [CLI](https://www.obsidianui.dev/markdown/docs/cli.md): ObsidianUI setup documentation.
+
+## Components
+
+- [Active Sessions](https://www.obsidianui.dev/markdown/docs/active-sessions.md): [download all source files](https://www.obsidianui.dev/r/active-sessions.json) and [interactive preview](https://www.obsidianui.dev/docs/active-sessions).
+- [Art Gallery](https://www.obsidianui.dev/markdown/docs/art-gallery.md): [download all source files](https://www.obsidianui.dev/r/art-gallery.json) and [interactive preview](https://www.obsidianui.dev/docs/art-gallery).
+- [Discover Button](https://www.obsidianui.dev/markdown/docs/discover-button.md): [download all source files](https://www.obsidianui.dev/r/discover-button.json) and [interactive preview](https://www.obsidianui.dev/docs/discover-button).
+- [Draggable Marquee](https://www.obsidianui.dev/markdown/docs/draggable-marquee.md): [download all source files](https://www.obsidianui.dev/r/draggable-marquee.json) and [interactive preview](https://www.obsidianui.dev/docs/draggable-marquee).
+- [Flip Text](https://www.obsidianui.dev/markdown/docs/flip-text.md): [download all source files](https://www.obsidianui.dev/r/flip-text.json) and [interactive preview](https://www.obsidianui.dev/docs/flip-text).
+- [Hover Image](https://www.obsidianui.dev/markdown/docs/hover-img.md): [download all source files](https://www.obsidianui.dev/r/hover-img.json) and [interactive preview](https://www.obsidianui.dev/docs/hover-img).
+- [Parallax Slider](https://www.obsidianui.dev/markdown/docs/parallax-slider.md): [download all source files](https://www.obsidianui.dev/r/parallax-slider.json) and [interactive preview](https://www.obsidianui.dev/docs/parallax-slider).
+- [Split Showcase](https://www.obsidianui.dev/markdown/docs/split-showcase.md): [download all source files](https://www.obsidianui.dev/r/split-showcase.json) and [interactive preview](https://www.obsidianui.dev/docs/split-showcase).
+- [Status Bars](https://www.obsidianui.dev/markdown/docs/status-bars.md): [download all source files](https://www.obsidianui.dev/r/status-bars.json) and [interactive preview](https://www.obsidianui.dev/docs/status-bars).
+- [Text reel](https://www.obsidianui.dev/markdown/docs/text-stream.md): [download all source files](https://www.obsidianui.dev/r/text-stream.json) and [interactive preview](https://www.obsidianui.dev/docs/text-stream).
+- [v-prism](https://www.obsidianui.dev/markdown/docs/v-prism.md): [download all source files](https://www.obsidianui.dev/r/v-prism.json) and [interactive preview](https://www.obsidianui.dev/docs/v-prism).
+- [Analytics Dashboard](https://www.obsidianui.dev/markdown/docs/analytics-dashboard.md): [download all source files](https://www.obsidianui.dev/r/analytics-dashboard.json) and [interactive preview](https://www.obsidianui.dev/docs/analytics-dashboard).
+- [Dashboard Shell](https://www.obsidianui.dev/markdown/docs/dashboard-shell.md): [download all source files](https://www.obsidianui.dev/r/dashboard-shell.json) and [interactive preview](https://www.obsidianui.dev/docs/dashboard-shell).
+
+## Site pages
+
+- [ObsidianUI home](https://www.obsidianui.dev/markdown/index.md): Product overview and installation workflow.
+- [Component showcase](https://www.obsidianui.dev/markdown/components.md): Published component catalogue with Markdown documentation and downloads.
+- [Templates](https://www.obsidianui.dev/markdown/templates.md): Template catalogue.
+- [Project One](https://www.obsidianui.dev/markdown/project-one.md): Template preview and separate source repository.
+- [Sponsors](https://www.obsidianui.dev/markdown/sponsors.md): Platform sponsors, monthly sponsorship tiers, benefits, and email inquiries.
+- [Prompts](https://www.obsidianui.dev/markdown/prompts.md): Copy-ready prompts for coding agents, each with its own Markdown file.
+- [Terms of Service](https://www.obsidianui.dev/markdown/terms.md): Website use, MIT-licensed code, sponsorship billing, no refunds, and cancellation.
+
+## Optional
+
+- [All documentation in one file](https://www.obsidianui.dev/llms-full.txt): Complete Markdown documentation and source blocks; use individual documents to keep context small.
+- [Source repository](https://github.com/Atharvsinh-codez/ObsidianUI): Source, contribution history, and MIT license.
