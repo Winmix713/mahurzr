@@ -82,9 +82,9 @@ export type AnalyticsDashboardData = {
 
 export const analyticsDashboardDemoData: AnalyticsDashboardData = {
   people: [
-    { handle: "atharv", avatar: "/analytics-dashboard/avatars/atharv.webp", color: "#f08a3c", role: "CLI & tooling" },
-    { handle: "ananya", avatar: "/analytics-dashboard/avatars/ananya.webp", color: "#9d8df5", role: "Web platform" },
-    { handle: "rahul", avatar: "/analytics-dashboard/avatars/rahul.webp", color: "#2fd06f", role: "Payments" },
+    { handle: "atharv", avatar: "https://www.obsidianui.dev/analytics-dashboard/avatars/atharv.webp", color: "#f08a3c", role: "CLI & tooling" },
+    { handle: "ananya", avatar: "https://www.obsidianui.dev/analytics-dashboard/avatars/ananya.webp", color: "#9d8df5", role: "Web platform" },
+    { handle: "rahul", avatar: "https://www.obsidianui.dev/analytics-dashboard/avatars/rahul.webp", color: "#2fd06f", role: "Payments" },
   ],
   ranges: [
     { id: "today", label: "Today", caption: "Fri, Apr 17 · since 9:00 AM" },
