@@ -64,7 +64,7 @@ const PAGES: Record<AnalyticsDashboardPage, () => ReactNode> = {
 const DEFAULT_USER: AnalyticsDashboardUser = {
   name: "atharv",
   email: "atharv@obsidianui.dev",
-  avatar: "/analytics-dashboard/avatars/atharv.webp",
+  avatar: "https://www.obsidianui.dev/analytics-dashboard/avatars/atharv.webp",
   role: "CLI & tooling · Admin",
 };
 
