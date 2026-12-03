@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WinMix — Camp Nou Spatial Match Telemetry & Explorer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+</head>
+<body class="bg-[#050505] text-[#F4F4F6] antialiased selection:bg-[#BEF264] selection:text-[#050505] min-h-screen relative overflow-x-hidden flex flex-col items-center pt-16" style="font-family: 'Inter', sans-serif;">
+
+    <!-- FIXED FULL-SCREEN CAMP NOU STADIUM BACKDROP WITH CINEMATIC VIGNETTE, COLOR GRADING & BLUEPRINT OVERLAY -->
+    <div class="fixed inset-0 -z-20 pointer-events-none overflow-hidden">
+        <!-- Responsive Stadium Focus Image (Centered on pitch & sunset horizon) -->
+        <img 
+            src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=2400&q=85" 
+            alt="Camp Nou Sunset Panorama Backdrop" 
+            class="w-full h-full object-cover object-[52%_62%] sm:object-center scale-105 transition-transform duration-1000"
+            style="filter: saturate(1.25) contrast(1.12) brightness(0.68);"
+        >
+
+        <!-- Sunset & Blaugrana Color Grading Wash (Orange/Purple/Crimson/Pitch-Green) -->
+        <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(25, 10, 35, 0.55) 0%, rgba(168, 28, 48, 0.22) 32%, rgba(8, 20, 48, 0.68) 65%, rgba(5, 5, 5, 0.94) 100%);"></div>
+
+        <!-- Radial Cinematic Vignette for High Text Contrast -->
+        <div class="absolute inset-0" style="background: radial-gradient(circle at 50% 45%, rgba(5, 5, 5, 0.25) 0%, rgba(5, 5, 5, 0.72) 65%, rgba(5, 5, 5, 0.96) 100%);"></div>
+
+        <!-- Preserved Neon Blueprint Pitch Grid & Architectural Telemetry Lines -->
+        <div class="absolute inset-0 opacity-25" style="background-image: linear-gradient(to right, rgba(190, 242, 100, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(190, 242, 100, 0.08) 1px, transparent 1px); background-size: 64px 64px; mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 85%); -webkit-mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 85%);"></div>
+
+        <!-- Ambient Sunset & Pitch Glow Orbs -->
+        <div class="absolute -top-32 left-1/4 w-[36rem] h-[36rem] rounded-full bg-[#F97316]/[0.12] blur-3xl"></div>
+        <div class="absolute top-1/3 right-12 w-[32rem] h-[32rem] rounded-full bg-[#BEF264]/[0.08] blur-3xl"></div>
+        <div class="absolute bottom-0 left-1/3 w-[40rem] h-[24rem] rounded-full bg-[#1D4ED8]/[0.14] blur-3xl"></div>
+    </div>
+
+    <!-- Global Film Noise Overlay (0.018 opacity, mix-blend-overlay) -->
+    <div class="fixed inset-0 pointer-events-none z-50 opacity-[0.022] mix-blend-overlay" style="background-image: url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E');"></div>
+
+    <!-- Translucent Blur Header -->
+    <header class="fixed top-0 inset-x-0 h-16 z-40 bg-[#050505]/65 backdrop-blur-2xl border-b border-white/[0.1] flex items-center justify-center px-4 sm:px-8">
+        <div class="w-full max-w-7xl flex items-center justify-between">
+            <!-- Brand Identity -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="relative w-9 h-9 rounded-xl bg-[#121212]/90 border border-white/[0.12] flex items-center justify-center">
+                    <div class="absolute inset-0 rounded-xl bg-[#BEF264]/20 blur-md group-hover:bg-[#BEF264]/40 transition-all duration-300"></div>
+                    <iconify-icon icon="solar:football-linear" stroke-width="1.5" class="relative text-[#BEF264] text-lg"></iconify-icon>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="text-lg font-medium tracking-tight">
+                        <span class="text-[#F4F4F6]">Win</span><span class="text-[#BEF264]">Mix</span>
+                    </div>
+                    <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.1] text-[#C3CEB5]" style="font-family: 'JetBrains Mono', monospace;">CAMP NOU 360°</span>
+                </div>
+            </a>
+
+            <!-- View Switcher Navigation Pills (Home & Match Explorer) -->
+            <nav aria-label="Primary View Switcher" class="hidden md:flex items-center gap-1.5 bg-[#050505]/75 backdrop-blur-xl border border-white/[0.1] rounded-xl p-1">
+                <a href="#home-hero" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#BEF264]/15 text-[#BEF264] border border-[#BEF264]/30 transition-colors">Home Arena</a>
+                <a href="#match-explorer" class="px-3.5 py-1.5 rounded-lg text-xs font-normal text-[#F4F4F6]/80 hover:text-[#F4F4F6] transition-colors">Match Explorer</a>
+                <a href="#spatial-blueprint" class="px-3.5 py-1.5 rounded-lg text-xs font-normal text-[#F4F4F6]/70 hover:text-[#F4F4F6] transition-colors">Neon Blueprint</a>
+                <a href="#primitives" class="px-3.5 py-1.5 rounded-lg text-xs font-normal text-[#F4F4F6]/70 hover:text-[#F4F4F6] transition-colors">Telemetry Specs</a>
+            </nav>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-3">
+                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#121212]/75 backdrop-blur-md border border-white/[0.1] text-xs text-[#C3CEB5]" style="font-family: 'JetBrains Mono', monospace;">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#BEF264] opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-[#BEF264]"></span>
+                    </span>
+                    <span class="text-[#F4F4F6]/90">CAMP-NOU-FIXED</span>
+                </div>
+
+                <button type="button" id="deploy-modal-trigger" class="p-[1px] rounded-xl transition-transform duration-300 hover:scale-[1.02]" style="background: linear-gradient(135deg, rgba(190,242,100,0.7), rgba(249,115,22,0.4), rgba(255,255,255,0.12)); box-shadow: 0 0 24px -4px rgba(190,242,100,0.35);">
+                    <span class="flex items-center gap-2 bg-[#BEF264] text-[#050505] px-4 py-2 rounded-[11px] text-xs font-medium tracking-tight">
+                        <span>Simulate Slip</span>
+                        <iconify-icon icon="solar:bolt-circle-linear" stroke-width="1.5" class="text-sm"></iconify-icon>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="w-full max-w-7xl mx-auto px-4 sm:px-8 pt-8 pb-24 relative z-10">
+
+        <!-- HOME VIEW: Dual-Pane 50/50 Immersive Stadium Hero -->
+        <section id="home-hero" class="flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-12 py-8 lg:py-14">
+            <!-- Left 50% Pane: High-Contrast Typography & Command Controls -->
+            <div class="w-full lg:w-1/2 space-y-6">
+                <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#050505]/75 backdrop-blur-xl border border-white/[0.12]">
+                    <span class="w-2 h-2 rounded-full bg-[#F97316]"></span>
+                    <span class="w-2 h-2 rounded-full bg-[#BEF264] -ml-1"></span>
+                    <span class="text-xs font-medium uppercase tracking-widest text-[#C3CEB5]">CAMP NOU PANORAMA • LIVE xG BLUEPRINT</span>
+                </div>
+
+                <h1 class="masked-heading text-3xl sm:text-5xl font-medium tracking-tight leading-tight flex flex-wrap gap-x-3 gap-y-1" style="text-shadow: 0 4px 24px rgba(0,0,0,0.85);">
+                    <span class="overflow-hidden inline-block py-0.5"><span class="reveal-word inline-block translate-y-full text-[#F4F4F6]">Full-bleed</span></span>
+                    <span class="overflow-hidden inline-block py-0.5"><span class="reveal-word inline-block translate-y-full text-[#F4F4F6]">stadium</span></span>
+                    <span class="overflow-hidden inline-block py-0.5"><span class="reveal-word inline-block translate-y-full text-[#BEF264]" style="text-shadow: 0 0 28px rgba(190,242,100,0.35);">telemetry</span></span>
+                    <span class="overflow-hidden inline-block py-0.5"><span class="reveal-word inline-block translate-y-full text-[#F4F4F6]">at</span></span>
+                    <span class="overflow-hidden inline-block py-0.5"><span class="reveal-word inline-block translate-y-full text-[#C3CEB5]">dusk.</span></span>
+                </h1>
+
+                <p class="text-sm sm:text-base font-light text-[#F4F4F6]/85 leading-relaxed max-w-xl" style="text-shadow: 0 2px 12px rgba(0,0,0,0.9);">
+                    Anchored to a high-angle panoramic view of Camp Nou under an orange-purple horizon. Navigate both Home and Match Explorer views with persistent neon blueprint vectors, translucent glass surfaces, and razor-sharp contrast.
+                </p>
+
+                <!-- Interactive Quick-Filter Command Input & CTA -->
+                <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <div class="p-[1px] rounded-xl flex-1 bg-gradient-to-br from-white/25 via-white/10 to-transparent">
+                        <div class="bg-[#050505]/85 backdrop-blur-xl rounded-[11px] px-3.5 py-2.5 flex items-center justify-between gap-2 focus-within:ring-1 focus-within:ring-[#BEF264]/60 transition-all">
+                            <div class="flex items-center gap-2.5 text-xs text-[#C3CEB5]" style="font-family: 'JetBrains Mono', monospace;">
+                                <iconify-icon icon="solar:code-scan-linear" stroke-width="1.5" class="text-[#BEF264] text-base"></iconify-icon>
+                                <span class="text-[#F4F4F6]">winmix --venue="camp-nou" --layer=blueprint</span>
+                            </div>
+                            <button type="button" id="copy-cmd-btn" aria-label="Copy telemetry query" class="text-xs text-[#C3CEB5] hover:text-[#BEF264] px-2 py-0.5 rounded bg-white/[0.06] border border-white/[0.1] transition-colors">
+                                Copy
+                            </button>
+                        </div>
+                    </div>
+
+                    <a href="#match-explorer" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#BEF264] text-[#050505] text-xs font-medium tracking-tight transition-all hover:brightness-105" style="box-shadow: 0 0 25px -5px rgba(190,242,100,0.45);">
+                        <span>Open Match Explorer</span>
+                        <iconify-icon icon="solar:compass-big-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                    </a>
+                </div>
+
+                <!-- Micro Stadium Telemetry Ticker -->
+                <div class="pt-4 grid grid-cols-3 gap-4 border-t border-white/[0.12]">
+                    <div class="bg-[#050505]/55 backdrop-blur-md p-3 rounded-xl border border-white/[0.08]">
+                        <div class="text-xs uppercase tracking-widest text-[#C3CEB5]">CAPACITY SYNC</div>
+                        <div class="text-lg font-medium text-[#F4F4F6] mt-0.5" style="font-family: 'JetBrains Mono', monospace;">99,354 <span class="text-xs text-[#BEF264]">LIVE</span></div>
+                    </div>
+                    <div class="bg-[#050505]/55 backdrop-blur-md p-3 rounded-xl border border-white/[0.08]">
+                        <div class="text-xs uppercase tracking-widest text-[#C3CEB5]">PITCH VECTORS</div>
+                        <div class="text-lg font-medium text-[#F4F4F6] mt-0.5" style="font-family: 'JetBrains Mono', monospace;">1,420 <span class="text-xs text-[#10B981]">HZ</span></div>
+                    </div>
+                    <div class="bg-[#050505]/55 backdrop-blur-md p-3 rounded-xl border border-white/[0.08]">
+                        <div class="text-xs uppercase tracking-widest text-[#C3CEB5]">MODEL CONFIDENCE</div>
+                        <div class="text-lg font-medium text-[#F4F4F6] mt-0.5" style="font-family: 'JetBrains Mono', monospace;">98.7%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 50% Pane: Mouse-Reactive Parallax Camp Nou Pitch Blueprint Card -->
+            <div class="w-full lg:w-1/2" id="parallax-stage">
+                <div id="parallax-card" class="p-[1px] rounded-2xl bg-gradient-to-br from-white/25 via-[#BEF264]/25 to-transparent transition-transform duration-300 ease-out" style="box-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 4px 8px rgba(0,0,0,0.85), 0 12px 24px rgba(0,0,0,0.8), 0 24px 48px rgba(0,0,0,0.75), 0 40px 80px rgba(0,0,0,0.7), 0 0 60px -15px rgba(190,242,100,0.22);">
+                    <div class="bg-[#050505]/75 backdrop-blur-2xl rounded-[15px] p-4 sm:p-5 relative overflow-hidden">
+                        <!-- Top Sunset & Lime Glow -->
+                        <div class="pointer-events-none absolute -top-16 -right-16 w-48 h-48 bg-[#F97316]/20 rounded-full blur-2xl"></div>
+                        <div class="pointer-events-none absolute -bottom-16 -left-16 w-48 h-48 bg-[#BEF264]/15 rounded-full blur-2xl"></div>
+
+                        <!-- Card Header -->
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-xl bg-[#121212]/90 border border-white/[0.12] flex items-center justify-center text-[#BEF264]">
+                                    <iconify-icon icon="solar:radar-2-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                                </span>
+                                <div>
+                                    <div class="text-xs font-medium text-[#F4F4F6]">Camp Nou High-Angle Panorama</div>
+                                    <div class="text-xs text-[#C3CEB5]" style="font-family: 'JetBrains Mono', monospace;">41.3809° N, 2.1228° E • BLUEPRINT</div>
+                                </div>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg bg-[#BEF264]/15 text-[#BEF264] border border-[#BEF264]/30" style="font-family: 'JetBrains Mono', monospace;">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#BEF264] animate-pulse"></span>
+                                LOCKED BG
+                            </span>
+                        </div>
+
+                        <!-- Stadium Panorama & Neon Blueprint Vector Overlay Frame -->
+                        <div class="relative rounded-xl overflow-hidden border border-white/[0.12] h-60 sm:h-64 bg-[#050505]">
+                            <img 
+                                src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1600&q=85" 
+                                alt="Camp Nou bowl under dramatic sunset with neon pitch telemetry overlay" 
+                                class="w-full h-full object-cover object-center opacity-85 scale-105 transition-transform duration-700 hover:scale-100"
+                                style="filter: saturate(1.3) contrast(1.1);"
+                            >
+                            <!-- Vignette & Sunset Tint -->
+                            <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(249,115,22,0.12) 0%, rgba(5,5,5,0.25) 45%, rgba(5,5,5,0.9) 100%);"></div>
+
+                            <!-- Neon Blueprint SVG Pitch Geometry Overlay -->
+                            <svg viewBox="0 0 400 220" class="absolute inset-0 w-full h-full pointer-events-none opacity-80">
+                                <!-- Perspective Pitch Boundary -->
+                                <polygon points="110,95 295,88 355,155 65,172" fill="rgba(190,242,100,0.06)" stroke="#BEF264" stroke-width="1.2" stroke-dasharray="4 2"></polygon>
+                                <!-- Center Line & Circle -->
+                                <line x1="202" y1="91" x2="212" y2="163" stroke="#BEF264" stroke-width="1" stroke-opacity="0.7"></line>
+                                <ellipse cx="207" cy="127" rx="28" ry="14" fill="none" stroke="#BEF264" stroke-width="1.2"></ellipse>
+                                <!-- Tactical Passing Nodes -->
+                                <line x1="145" y1="138" x2="207" y2="127" stroke="#F97316" stroke-width="1.5"></line>
+                                <line x1="207" y1="127" x2="275" y2="112" stroke="#BEF264" stroke-width="1.5"></line>
+                                <line x1="275" y1="112" x2="312" y2="136" stroke="#BEF264" stroke-width="1.5" stroke-dasharray="3 2"></line>
+                                <circle cx="145" cy="138" r="3.5" fill="#F97316"></circle>
+                                <circle cx="207" cy="127" r="4" fill="#BEF264"></circle>
+                                <circle cx="275" cy="112" r="4" fill="#BEF264"></circle>
+                                <circle cx="312" cy="136" r="3.5" fill="#F4F4F6"></circle>
+                            </svg>
+
+                            <!-- Floating Telemetry Pill Top-Left -->
+                            <div class="absolute top-3 left-3 bg-[#050505]/80 backdrop-blur-xl border border-white/[0.12] rounded-xl px-3 py-1.5 flex items-center gap-2">
+                                <iconify-icon icon="solar:sun-fog-linear" stroke-width="1.5" class="text-[#F97316] text-sm"></iconify-icon>
+                                <span class="text-xs text-[#F4F4F6]" style="font-family: 'JetBrains Mono', monospace;">DUSK VIGNETTE: ACTIVE</span>
+                            </div>
+
+                            <!-- Bottom Overlay Metrics -->
+                            <div class="absolute bottom-3 inset-x-3 flex items-end justify-between">
+                                <div>
+                                    <div class="text-xs uppercase tracking-widest text-[#C3CEB5]">PITCH TILT INDEX</div>
+                                    <div class="text-2xl font-medium tracking-tight text-[#F4F4F6]" style="font-family: 'JetBrains Mono', monospace;">68.4%<span class="text-xs text-[#BEF264] ml-1.5">+4.1% xT</span></div>
+                                </div>
+                                <div class="flex items-center gap-1.5 bg-[#121212]/90 backdrop-blur-md border border-white/[0.12] rounded-xl px-3 py-1.5 text-xs text-[#F4F4F6]">
+                                    <iconify-icon icon="solar:layers-minimalistic-linear" stroke-width="1.5" class="text-[#BEF264] text-sm"></iconify-icon>
+                                    <span>Neon Blueprint</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Crowd & Momentum Bars -->
+                        <div class="mt-4 pt-3 border-t border-white/[0.1] flex items-center justify-between text-xs text-[#C3CEB5]">
+                            <span>Acoustic & Tactical Pressure</span>
+                            <div class="flex items-center gap-1">
+                                <span class="w-1 h-3 rounded-full bg-[#F97316]"></span>
+                                <span class="w-1 h-4 rounded-full bg-[#BEF264]"></span>
+                                <span class="w-1 h-3 rounded-full bg-[#BEF264]/70"></span>
+                                <span class="w-1 h-5 rounded-full bg-[#BEF264]"></span>
+                                <span class="w-1 h-4 rounded-full bg-[#BEF264]"></span>
+                                <span class="w-1 h-3.5 rounded-full bg-[#F97316]"></span>
+                                <span class="w-1 h-2.5 rounded-full bg-white/30"></span>
+                            </div>
+                            <span class="text-[#F4F4F6]" style="font-family: 'JetBrains Mono', monospace;">108.4 dB • HIGH</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MATCH EXPLORER VIEW: Translucent Blur Sidebar & Header over Fixed Stadium Backdrop -->
+        <section id="match-explorer" class="mt-6 mb-24 relative">
+            <div class="p-[1px] rounded-3xl bg-gradient-to-br from-white/25 via-[#BEF264]/20 to-white/5" style="box-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 8px 16px rgba(0,0,0,0.85), 0 16px 32px rgba(0,0,0,0.8), 0 32px 64px rgba(0,0,0,0.75), 0 48px 96px rgba(0,0,0,0.7), 0 0 90px -20px rgba(190,242,100,0.16);">
+                <div class="bg-[#050505]/65 backdrop-blur-2xl rounded-[23px] min-h-[700px] xl:h-[46rem] flex flex-col xl:flex-row overflow-hidden relative">
+
+                    <!-- Ambient Neon Blueprint Particles Inside Explorer -->
+                    <canvas id="shell-particles" class="pointer-events-none absolute inset-0 w-full h-full opacity-45"></canvas>
+
+                    <!-- Translucent Blur Explorer Sidebar -->
+                    <aside class="w-full xl:w-64 bg-[#050505]/55 backdrop-blur-2xl border-b xl:border-b-0 xl:border-r border-white/[0.1] p-5 flex flex-col justify-between relative z-10 shrink-0">
+                        <!-- Top Gradient Wash -->
+                        <div class="pointer-events-none absolute top-0 inset-x-0 h-24 bg-gradient-to-b from-[#BEF264]/[0.08] to-transparent"></div>
+
+                        <div>
+                            <!-- Active Competition Switcher Pill -->
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#121212]/80 backdrop-blur-md border border-white/[0.1] mb-6">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-7 h-7 rounded-lg bg-[#BEF264]/15 border border-[#BEF264]/35 flex items-center justify-center text-[#BEF264]">
+                                        <iconify-icon icon="solar:cup-star-linear" stroke-width="1.5" class="text-sm"></iconify-icon>
+                                    </span>
+                                    <div>
+                                        <div class="text-xs font-medium text-[#F4F4F6]">Champions Matchday</div>
+                                        <div class="text-xs text-[#C3CEB5]" style="font-family: 'JetBrains Mono', monospace;">Camp Nou Hub</div>
+                                    </div>
+                                </div>
+                                <iconify-icon icon="solar:alt-arrow-down-linear" stroke-width="1.5" class="text-[#C3CEB5] text-sm"></iconify-icon>
+                            </div>
+
+                            <div class="text-xs uppercase tracking-widest text-[#C3CEB5] font-medium px-2 mb-2.5">
+                                EXPLORER VIEWS
+                            </div>
+
+                            <!-- Navigation List (Switches views inside Match Explorer) -->
+                            <nav aria-label="Match Explorer Views" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-1 gap-1.5">
+                                <button type="button" data-tab="nodes" class="shell-tab group relative flex items-center justify-between px-4 py-3 rounded-xl text-xs font-medium text-[#BEF264] bg-[#BEF264]/[0.1] border border-[#BEF264]/20 transition-all text-left">
+                                    <span class="tab-bar absolute left-0 top-1/2 -translate-y-1/2 w-1 h-7 rounded-r-full bg-[#BEF264]" style="box-shadow: 0 0 12px rgba(190,242,100,0.9);"></span>
+                                    <span class="flex items-center gap-2.5">
+                                        <iconify-icon icon="solar:Widget-2-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                                        <span>Match Explorer</span>
+                                    </span>
+                                    <span class="text-xs px-1.5 py-0.5 rounded bg-[#BEF264]/20 text-[#BEF264]" style="font-family: 'JetBrains Mono', monospace;">8</span>
+                                </button>
+
+                                <button type="button" data-tab="standings" class="shell-tab group relative flex items-center justify-between px-4 py-3 rounded-xl text-xs font-medium text-[#F4F4F6]/75 hover:text-[#F4F4F6] hover:bg-white/[0.05] transition-all text-left">
+                                    <span class="tab-bar hidden absolute left-0 top-1/2 -translate-y-1/2 w-1 h-7 rounded-r-full bg-[#BEF264]" style="box-shadow: 0 0 12px rgba(190,242,100,0.9);"></span>
+                                    <span class="flex items-center gap-2.5">
+                                        <iconify-icon icon="solar:ranking-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                                        <span>Coefficient Matrix</span>
+                                    </span>
+                                </button>
+
+                                <button type="button" data-tab="analytics" class="shell-tab group relative flex items-center justify-between px-4 py-3 rounded-xl text-xs font-medium text-[#F4F4F6]/75 hover:text-[#F4F4F6] hover:bg-white/[0.05] transition-all text-left">
+                                    <span class="tab-bar hidden absolute left-0 top-1/2 -translate-y-1/2 w-1 h-7 rounded-r-full bg-[#BEF264]" style="box-shadow: 0 0 12px rgba(190,242,100,0.9);"></span>
+                                    <span class="flex items-center gap-2.5">
+                                        <iconify-icon icon="solar:chart-2-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                                        <span>xG Blueprint</span>
+                                    </span>
+                                </button>
+
+                                <button type="button" id="toggle-backdrop-focus" class="flex items-center justify-between px-4 py-3 rounded-xl text-xs font-medium text-[#C3CEB5] hover:text-[#F4F4F6] hover:bg-white/[0.05] transition-all text-left">
+                                    <span class="flex items-center gap-2.5">
+                                        <iconify-icon icon="solar:eye-scan-linear" stroke-width="1.5" class="text-base text-[#F97316]"></iconify-icon>
+                                        <span>Stadium Contrast</span>
+                                    </span>
+                                    <span id="contrast-badge" class="text-xs uppercase px-1.5 py-0.5 rounded bg-white/[0.08] text-[#BEF264]" style="font-family: 'JetBrains Mono', monospace;">FILM</span>
+                                </button>
+                            </nav>
+                        </div>
+
+                        <!-- Bottom Blueprint Guide Card & Status Footer -->
+                        <div class="hidden xl:block space-y-4">
+                            <div class="p-[1px] rounded-2xl bg-gradient-to-br from-[#BEF264]/35 via-white/10 to-transparent">
+                                <div class="bg-[#050505]/80 backdrop-blur-xl rounded-[15px] p-4 relative overflow-hidden">
+                                    <div class="pointer-events-none absolute -bottom-8 -right-8 w-24 h-24 bg-[#BEF264]/15 rounded-full blur-xl"></div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-medium text-[#F4F4F6]">Fixed Panorama Mode</span>
+                                        <iconify-icon icon="solar:panorama-linear" stroke-width="1.5" class="text-[#BEF264] text-sm"></iconify-icon>
+                                    </div>
+                                    <p class="text-xs font-light text-[#C3CEB5] leading-relaxed mb-3">
+                                        Camp Nou remains locked in full-screen across scroll & tab switches with dynamic blur depth.
+                                    </p>
+                                    <a href="#spatial-blueprint" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#BEF264] hover:underline">
+                                        <span>Inspect Layers</span>
+                                        <iconify-icon icon="solar:arrow-right-linear" stroke-width="1.5" class="text-xs"></iconify-icon>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="pt-3 border-t border-white/[0.1] flex items-center justify-between text-xs text-[#C3CEB5]">
+                                <span style="font-family: 'JetBrains Mono', monospace;">WINMIX v5.4</span>
+                                <span class="flex items-center gap-1.5 text-[#BEF264]">
+                                    <span class="w-2 h-2 rounded-full bg-[#BEF264] animate-pulse"></span>
+                                    <span>Feed Synced</span>
+                                </span>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- Right Content Panel (Translucent glass letting Camp Nou show through) -->
+                    <div class="flex-1 bg-[#050505]/45 backdrop-blur-xl flex flex-col justify-between relative z-10 overflow-hidden">
+
+                        <!-- Translucent Blur Explorer Header -->
+                        <div class="px-5 sm:px-8 py-4 bg-[#050505]/60 backdrop-blur-2xl border-b border-white/[0.1] flex flex-wrap items-center justify-between gap-4">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h2 id="panel-title" class="text-base font-medium tracking-tight text-[#F4F4F6]">Match Explorer — European Night Fixtures & Outcome Matrix</h2>
+                                    <span class="text-xs px-2 py-0.5 rounded-md bg-[#BEF264]/15 text-[#BEF264] border border-[#BEF264]/30" style="font-family: 'JetBrains Mono', monospace;">1X2 BLUEPRINT</span>
+                                </div>
+                                <p class="text-xs font-light text-[#C3CEB5] mt-0.5">Select deterministic match outcomes across 8 high-voltage stadium fixtures.</p>
+                            </div>
+
+                            <!-- Model Mode Switcher & Search -->
+                            <div class="flex items-center gap-3">
+                                <div role="group" aria-label="Telemetry Model" class="flex items-center bg-[#050505]/80 border border-white/[0.1] rounded-xl p-1">
+                                    <button type="button" data-profile="strict" class="profile-pill px-3 py-1 rounded-lg text-xs font-medium bg-[#BEF264] text-[#050505] transition-all">xG Consensus</button>
+                                    <button type="button" data-profile="lowlat" class="profile-pill px-3 py-1 rounded-lg text-xs font-normal text-[#C3CEB5] hover:text-[#F4F4F6] transition-all">Market Drift</button>
+                                </div>
+
+                                <div class="hidden sm:flex items-center gap-2 bg-[#050505]/80 border border-white/[0.1] rounded-xl px-3 py-1.5 focus-within:border-[#BEF264]/60 transition-colors">
+                                    <iconify-icon icon="solar:magnifer-linear" stroke-width="1.5" class="text-[#C3CEB5] text-sm"></iconify-icon>
+                                    <input id="corridor-filter" type="text" aria-label="Filter fixtures" placeholder="Filter club or arena..." class="bg-transparent text-xs text-[#F4F4F6] placeholder:text-[#C3CEB5]/60 focus:outline-none w-32">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Scrollable Interior View Container -->
+                        <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+                            <!-- VIEW 1: Match Explorer (8 Fixture Cards in 2-col Grid) -->
+                            <div id="view-nodes" class="tab-view grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                <!-- Match Card 1 (Featured Camp Nou Clash) -->
+                                <div data-corridor="fcb-bay" class="corridor-card p-[1px] rounded-2xl transition-all duration-300 hover:-translate-y-0.5" style="background: linear-gradient(135deg, rgba(190,242,100,0.45), rgba(249,115,22,0.25), rgba(255,255,255,0.08));">
+                                    <div class="bg-[#050505]/80 backdrop-blur-xl rounded-[15px] p-4 flex flex-col justify-between gap-3 relative overflow-hidden">
+                                        <div class="flex items-center justify-between text-xs text-[#C3CEB5]">
+                                            <span style="font-family: 'JetBrains Mono', monospace;">MATCH #01 • CAMP NOU • 21:00</span>
+                                            <span class="text-[#BEF264] flex items-center gap-1" style="font-family: 'JetBrains Mono', monospace;">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-[#BEF264]"></span> xG 2.48 - 1.35
+                                            </span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div>
+                                                <div class="text-sm font-medium text-[#F4F4F6]">FC Barcelona</div>
+                                                <div class="text-xs text-[#C3CEB5]">Blaugrana Host • 64% Poss</div>
+                                            </div>
+                                            <iconify-icon icon="solar:transfer-horizontal-linear" stroke-width="1.5" class="text-[#BEF264] text-base"></iconify-icon>
+                                            <div class="text-right">
+                                                <div class="text-sm font-medium text-[#F4F4F6]">Bayern Munich</div>
+                                                <div class="text-xs text-[#C3CEB5]">High Press Visitor</div>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2 pt-1">
+                                            <button type="button" data-pick="Home" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#BEF264] text-[#050505] transition-all">1 • Home (1.92)</button>
+                                            <button type="button" data-pick="Draw" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">X • Draw (3.75)</button>
+                                            <button type="button" data-pick="Away" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">2 • Away (3.60)</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Match Card 2 -->
+                                <div data-corridor="rma-mci" class="corridor-card p-[1px] rounded-2xl transition-all duration-300 hover:-translate-y-0.5" style="background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));">
+                                    <div class="bg-[#050505]/80 backdrop-blur-xl rounded-[15px] p-4 flex flex-col justify-between gap-3">
+                                        <div class="flex items-center justify-between text-xs text-[#C3CEB5]">
+                                            <span style="font-family: 'JetBrains Mono', monospace;">MATCH #02 • BERNABÉU • 21:00</span>
+                                            <span class="text-[#10B981] flex items-center gap-1" style="font-family: 'JetBrains Mono', monospace;">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span> xG 1.85 - 1.90
+                                            </span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div>
+                                                <div class="text-sm font-medium text-[#F4F4F6]">Real Madrid</div>
+                                                <div class="text-xs text-[#C3CEB5]">Transition Core</div>
+                                            </div>
+                                            <iconify-icon icon="solar:transfer-horizontal-linear" stroke-width="1.5" class="text-[#C3CEB5] text-base"></iconify-icon>
+                                            <div class="text-right">
+                                                <div class="text-sm font-medium text-[#F4F4F6]">Manchester City</div>
+                                                <div class="text-xs text-[#C3CEB5]">Positional Control</div>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2 pt-1">
+                                            <button type="button" data-pick="Home" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">1 • Home (2.55)</button>
+                                            <button type="button" data-pick="Draw" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#BEF264] text-[#050505] transition-all">X • Draw (3.40)</button>
+                                            <button type="button" data-pick="Away" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">2 • Away (2.65)</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Match Card 3 -->
+                                <div data-corridor="ars-psg" class="corridor-card p-[1px] rounded-2xl transition-all duration-300 hover:-translate-y-0.5" style="background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));">
+                                    <div class="bg-[#050505]/80 backdrop-blur-xl rounded-[15px] p-4 flex flex-col justify-between gap-3">
+                                        <div class="flex items-center justify-between text-xs text-[#C3CEB5]">
+                                            <span style="font-family: 'JetBrains Mono', monospace;">MATCH #03 • EMIRATES • 21:00</span>
+                                            <span class="text-[#10B981] flex items-center gap-1" style="font-family: 'JetBrains Mono', monospace;">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span> xG 2.12 - 1.18
+                                            </span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div>
+                                                <div class="text-sm font-medium text-[#F4F4F6]">Arsenal FC</div>
+                                                <div class="text-xs text-[#C3CEB5]">Set-Piece Alpha</div>
+                                            </div>
+                                            <iconify-icon icon="solar:transfer-horizontal-linear" stroke-width="1.5" class="text-[#C3CEB5] text-base"></iconify-icon>
+                                            <div class="text-right">
+                                                <div class="text-sm font-medium text-[#F4F4F6]">Paris Saint-Germain</div>
+                                                <div class="text-xs text-[#C3CEB5]">Wide Overload</div>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2 pt-1">
+                                            <button type="button" data-pick="Home" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#BEF264] text-[#050505] transition-all">1 • Home (1.80)</button>
+                                            <button type="button" data-pick="Draw" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">X • Draw (3.60)</button>
+                                            <button type="button" data-pick="Away" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">2 • Away (4.20)</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Match Card 4 -->
+                                <div data-corridor="int-liv" class="corridor-card p-[1px] rounded-2xl transition-all duration-300 hover:-translate-y-0.5" style="background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));">
+                                    <div class="bg-[#050505]/80 backdrop-blur-xl rounded-[15px] p-4 flex flex-col justify-between gap-3">
+                                        <div class="flex items-center justify-between text-xs text-[#C3CEB5]">
+                                            <span style="font-family: 'JetBrains Mono', monospace;">MATCH #04 • SAN SIRO • 21:00</span>
+                                            <span class="text-[#10B981] flex items-center gap-1" style="font-family: 'JetBrains Mono', monospace;">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span> xG 1.64 - 1.71
+                                            </span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div>
+                                                <div class="text-sm font-medium text-[#F4F4F6]">Inter Milan</div>
+                                                <div class="text-xs text-[#C3CEB5]">3-5-2 Low Block</div>
+                                            </div>
+                                            <iconify-icon icon="solar:transfer-horizontal-linear" stroke-width="1.5" class="text-[#C3CEB5] text-base"></iconify-icon>
+                                            <div class="text-right">
+                                                <div class="text-sm font-medium text-[#F4F4F6]">Liverpool FC</div>
+                                                <div class="text-xs text-[#C3CEB5]">Vertical Press</div>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2 pt-1">
+                                            <button type="button" data-pick="Home" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">1 • Home (2.70)</button>
+                                            <button type="button" data-pick="Draw" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#BEF264] text-[#050505] transition-all">X • Draw (3.30)</button>
+                                            <button type="button" data-pick="Away" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">2 • Away (2.55)</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Match Card 5 -->
+                                <div data-corridor="bvb-atm" class="corridor-card p-[1px] rounded-2xl transition-all duration-300 hover:-translate-y-0.5" style="background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));">
+                                    <div class="bg-[#050505]/80 backdrop-blur-xl rounded-[15px] p-4 flex flex-col justify-between gap-3">
+                                        <div class="flex items-center justify-between text-xs text-[#C3CEB5]">
+                                            <span style="font-family: 'JetBrains Mono', monospace;">MATCH #05 • SIGNAL IDUNA • 21:00</span>
+                                            <span class="text-[#F97316] flex items-center gap-1" style="font-family: 'JetBrains Mono', monospace;">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-[#F97316]"></span> HIGH VOLATILITY
+                                            </span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div>
+                                                <div class="text-sm font-medium text-[#F4F4F6]">Borussia Dortmund</div>
+                                                <div class="text-xs text-[#C3CEB5]">Yellow Wall Host</div>
+                                            </div>
+                                            <iconify-icon icon="solar:transfer-horizontal-linear" stroke-width="1.5" class="text-[#C3CEB5] text-base"></iconify-icon>
+                                            <div class="text-right">
+                                                <div class="text-sm font-medium text-[#F4F4F6]">Atlético Madrid</div>
+                                                <div class="text-xs text-[#C3CEB5]">Counter Enclave</div>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2 pt-1">
+                                            <button type="button" data-pick="Home" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">1 • Home (2.40)</button>
+                                            <button type="button" data-pick="Draw" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">X • Draw (3.35)</button>
+                                            <button type="button" data-pick="Away" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#BEF264] text-[#050505] transition-all">2 • Away (2.90)</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Match Card 6 -->
+                                <div data-corridor="lev-mil" class="corridor-card p-[1px] rounded-2xl transition-all duration-300 hover:-translate-y-0.5" style="background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));">
+                                    <div class="bg-[#050505]/80 backdrop-blur-xl rounded-[15px] p-4 flex flex-col justify-between gap-3">
+                                        <div class="flex items-center justify-between text-xs text-[#C3CEB5]">
+                                            <span style="font-family: 'JetBrains Mono', monospace;">MATCH #06 • BAYARENA • 21:00</span>
+                                            <span class="text-[#10B981] flex items-center gap-1" style="font-family: 'JetBrains Mono', monospace;">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span> xG 2.25 - 1.10
+                                            </span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div>
+                                                <div class="text-sm font-medium text-[#F4F4F6]">Bayer Leverkusen</div>
+                                                <div class="text-xs text-[#C3CEB5]">Half-Space Overload</div>
+                                            </div>
+                                            <iconify-icon icon="solar:transfer-horizontal-linear" stroke-width="1.5" class="text-[#C3CEB5] text-base"></iconify-icon>
+                                            <div class="text-right">
+                                                <div class="text-sm font-medium text-[#F4F4F6]">AC Milan</div>
+                                                <div class="text-xs text-[#C3CEB5]">Direct Wing Channels</div>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2 pt-1">
+                                            <button type="button" data-pick="Home" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#BEF264] text-[#050505] transition-all">1 • Home (1.72)</button>
+                                            <button type="button" data-pick="Draw" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">X • Draw (3.80)</button>
+                                            <button type="button" data-pick="Away" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">2 • Away (4.50)</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Match Card 7 -->
+                                <div data-corridor="juv-ben" class="corridor-card p-[1px] rounded-2xl transition-all duration-300 hover:-translate-y-0.5" style="background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));">
+                                    <div class="bg-[#050505]/80 backdrop-blur-xl rounded-[15px] p-4 flex flex-col justify-between gap-3">
+                                        <div class="flex items-center justify-between text-xs text-[#C3CEB5]">
+                                            <span style="font-family: 'JetBrains Mono', monospace;">MATCH #07 • ALLIANZ • 21:00</span>
+                                            <span class="text-[#10B981] flex items-center gap-1" style="font-family: 'JetBrains Mono', monospace;">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span> xG 1.79 - 0.94
+                                            </span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div>
+                                                <div class="text-sm font-medium text-[#F4F4F6]">Juventus</div>
+                                                <div class="text-xs text-[#C3CEB5]">Compact Mid-Block</div>
+                                            </div>
+                                            <iconify-icon icon="solar:transfer-horizontal-linear" stroke-width="1.5" class="text-[#C3CEB5] text-base"></iconify-icon>
+                                            <div class="text-right">
+                                                <div class="text-sm font-medium text-[#F4F4F6]">SL Benfica</div>
+                                                <div class="text-xs text-[#C3CEB5]">Fluid Front Four</div>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2 pt-1">
+                                            <button type="button" data-pick="Home" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#BEF264] text-[#050505] transition-all">1 • Home (1.95)</button>
+                                            <button type="button" data-pick="Draw" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">X • Draw (3.45)</button>
+                                            <button type="button" data-pick="Away" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">2 • Away (3.90)</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Match Card 8 -->
+                                <div data-corridor="nap-aja" class="corridor-card p-[1px] rounded-2xl transition-all duration-300 hover:-translate-y-0.5" style="background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));">
+                                    <div class="bg-[#050505]/80 backdrop-blur-xl rounded-[15px] p-4 flex flex-col justify-between gap-3">
+                                        <div class="flex items-center justify-between text-xs text-[#C3CEB5]">
+                                            <span style="font-family: 'JetBrains Mono', monospace;">MATCH #08 • MARADONA • 21:00</span>
+                                            <span class="text-[#10B981] flex items-center gap-1" style="font-family: 'JetBrains Mono', monospace;">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span> xG 1.95 - 1.42
+                                            </span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <div>
+                                                <div class="text-sm font-medium text-[#F4F4F6]">SSC Napoli</div>
+                                                <div class="text-xs text-[#C3CEB5]">Inside Forward Runs</div>
+                                            </div>
+                                            <iconify-icon icon="solar:transfer-horizontal-linear" stroke-width="1.5" class="text-[#C3CEB5] text-base"></iconify-icon>
+                                            <div class="text-right">
+                                                <div class="text-sm font-medium text-[#F4F4F6]">AFC Ajax</div>
+                                                <div class="text-xs text-[#C3CEB5]">High Line Build</div>
+                                            </div>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2 pt-1">
+                                            <button type="button" data-pick="Home" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">1 • Home (1.85)</button>
+                                            <button type="button" data-pick="Draw" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#BEF264] text-[#050505] transition-all">X • Draw (3.65)</button>
+                                            <button type="button" data-pick="Away" class="route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all">2 • Away (4.10)</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- VIEW 2: Club Coefficient & xG Standings Matrix -->
+                            <div id="view-standings" class="tab-view hidden space-y-4">
+                                <div class="p-[1px] rounded-2xl bg-gradient-to-br from-white/20 via-white/5 to-transparent">
+                                    <div class="bg-[#050505]/85 backdrop-blur-xl rounded-[15px] overflow-hidden">
+                                        <div class="px-5 py-3.5 border-b border-white/[0.1] flex items-center justify-between text-xs text-[#C3CEB5]">
+                                            <span>SEEDING TIER: <strong class="text-[#BEF264] font-normal">DIRECT POT 1</strong> • <strong class="text-[#F4F4F6]/80 font-normal">PLAYOFF SEED</strong> • <strong class="text-[#F97316] font-normal">VARIANCE ALERT</strong></span>
+                                            <span style="font-family: 'JetBrains Mono', monospace;">MATCHDAY #06</span>
+                                        </div>
+                                        <div class="overflow-x-auto">
+                                            <table class="w-full text-left border-collapse">
+                                                <thead>
+                                                    <tr class="border-b border-white/[0.08] text-xs uppercase tracking-wider text-[#C3CEB5]">
+                                                        <th class="py-3 px-4 font-medium">Pos</th>
+                                                        <th class="py-3 px-4 font-medium">Club & Arena</th>
+                                                        <th class="py-3 px-4 font-medium">xG Diff / 90</th>
+                                                        <th class="py-3 px-4 font-medium">PPDA Press</th>
+                                                        <th class="py-3 px-4 font-medium">Form (W/D/L)</th>
+                                                        <th class="py-3 px-4 font-medium text-right">Power Index</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="divide-y divide-white/[0.06] text-xs" style="font-family: 'JetBrains Mono', monospace;">
+                                                    <tr class="hover:bg-white/[0.03]">
+                                                        <td class="py-3.5 px-4"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#BEF264]/15 text-[#BEF264] border border-[#BEF264]/35">01</span></td>
+                                                        <td class="py-3.5 px-4 text-[#F4F4F6] font-sans font-medium">FC Barcelona • Camp Nou</td>
+                                                        <td class="py-3.5 px-4 text-[#10B981]">+1.42 xG</td>
+                                                        <td class="py-3.5 px-4 text-[#F4F4F6]">7.4 PPDA</td>
+                                                        <td class="py-3.5 px-4">
+                                                            <span class="text-[#10B981]">14W</span> / <span class="text-[#C3CEB5]">2D</span> / <span class="text-[#F97316]">1L</span>
+                                                        </td>
+                                                        <td class="py-3.5 px-4 text-right text-[#BEF264] font-medium">98.9</td>
+                                                    </tr>
+                                                    <tr class="hover:bg-white/[0.03]">
+                                                        <td class="py-3.5 px-4"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#BEF264]/15 text-[#BEF264] border border-[#BEF264]/35">02</span></td>
+                                                        <td class="py-3.5 px-4 text-[#F4F4F6] font-sans font-medium">Liverpool FC • Anfield</td>
+                                                        <td class="py-3.5 px-4 text-[#10B981]">+1.28 xG</td>
+                                                        <td class="py-3.5 px-4 text-[#F4F4F6]">8.1 PPDA</td>
+                                                        <td class="py-3.5 px-4">
+                                                            <span class="text-[#10B981]">13W</span> / <span class="text-[#C3CEB5]">3D</span> / <span class="text-[#F97316]">1L</span>
+                                                        </td>
+                                                        <td class="py-3.5 px-4 text-right text-[#BEF264] font-medium">97.4</td>
+                                                    </tr>
+                                                    <tr class="hover:bg-white/[0.03]">
+                                                        <td class="py-3.5 px-4"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-white/[0.08] text-[#F4F4F6]">03</span></td>
+                                                        <td class="py-3.5 px-4 text-[#F4F4F6] font-sans font-medium">Arsenal FC • Emirates</td>
+                                                        <td class="py-3.5 px-4 text-[#10B981]">+1.09 xG</td>
+                                                        <td class="py-3.5 px-4 text-[#F4F4F6]">8.6 PPDA</td>
+                                                        <td class="py-3.5 px-4">
+                                                            <span class="text-[#10B981]">12W</span> / <span class="text-[#C3CEB5]">4D</span> / <span class="text-[#F97316]">1L</span>
+                                                        </td>
+                                                        <td class="py-3.5 px-4 text-right text-[#F4F4F6]">95.2</td>
+                                                    </tr>
+                                                    <tr class="hover:bg-white/[0.03]">
+                                                        <td class="py-3.5 px-4"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#F97316]/15 text-[#F97316] border border-[#F97316]/35">04</span></td>
+                                                        <td class="py-3.5 px-4 text-[#F4F4F6] font-sans font-medium">Bayern Munich • Allianz</td>
+                                                        <td class="py-3.5 px-4 text-[#F97316]">+0.88 xG</td>
+                                                        <td class="py-3.5 px-4 text-[#F97316]">9.2 PPDA</td>
+                                                        <td class="py-3.5 px-4">
+                                                            <span class="text-[#10B981]">11W</span> / <span class="text-[#C3CEB5]">3D</span> / <span class="text-[#F97316]">3L</span>
+                                                        </td>
+                                                        <td class="py-3.5 px-4 text-right text-[#F97316]">91.8</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- VIEW 3: Live xG Blueprint Curve & Spatial Momentum -->
+                            <div id="view-analytics" class="tab-view hidden space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div class="p-4 rounded-2xl bg-[#050505]/80 backdrop-blur-xl border border-white/[0.1]">
+                                        <div class="text-xs text-[#C3CEB5] uppercase tracking-wider">CAMP NOU xT FLOW</div>
+                                        <div class="text-2xl font-medium text-[#F4F4F6] mt-1" style="font-family: 'JetBrains Mono', monospace;">3.42 xG</div>
+                                        <div class="text-xs text-[#10B981] mt-1 flex items-center gap-1">
+                                            <iconify-icon icon="solar:course-up-linear" stroke-width="1.5"></iconify-icon>
+                                            <span>+18.4% final-third entries</span>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 rounded-2xl bg-[#050505]/80 backdrop-blur-xl border border-white/[0.1]">
+                                        <div class="text-xs text-[#C3CEB5] uppercase tracking-wider">PRESSURE RECOVERY</div>
+                                        <div class="text-2xl font-medium text-[#BEF264] mt-1" style="font-family: 'JetBrains Mono', monospace;">4.8 sec</div>
+                                        <div class="text-xs text-[#C3CEB5] mt-1">High-zone counter-press</div>
+                                    </div>
+                                    <div class="p-4 rounded-2xl bg-[#050505]/80 backdrop-blur-xl border border-white/[0.1]">
+                                        <div class="text-xs text-[#C3CEB5] uppercase tracking-wider">ODDS VALUE EDGE</div>
+                                        <div class="text-2xl font-medium text-[#F4F4F6] mt-1" style="font-family: 'JetBrains Mono', monospace;">+6.4% EV</div>
+                                        <div class="text-xs text-[#F97316] mt-1 flex items-center gap-1">
+                                            <iconify-icon icon="solar:fire-linear" stroke-width="1.5"></iconify-icon>
+                                            <span>2 markets mispriced</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Animated SVG Expected Threat Curve -->
+                                <div class="p-5 rounded-2xl bg-[#050505]/80 backdrop-blur-xl border border-white/[0.1]">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span class="text-xs font-medium text-[#F4F4F6]">Camp Nou 90-Minute Cumulative Expected Threat (xT) Blueprint</span>
+                                        <span class="text-xs text-[#BEF264]" style="font-family: 'JetBrains Mono', monospace;">LIVE TELEMETRY • 60HZ</span>
+                                    </div>
+                                    <svg viewBox="0 0 600 130" class="w-full h-32 overflow-visible">
+                                        <defs>
+                                            <linearGradient id="limeArea" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#BEF264" stop-opacity="0.35"></stop>
+                                                <stop offset="100%" stop-color="#BEF264" stop-opacity="0.0"></stop>
+                                            </linearGradient>
+                                        </defs>
+                                        <path d="M0,105 C80,90 135,45 220,58 C305,70 365,24 460,32 C520,38 560,16 600,12 L600,125 L0,125 Z" fill="url(#limeArea)"></path>
+                                        <path d="M0,105 C80,90 135,45 220,58 C305,70 365,24 460,32 C520,38 560,16 600,12" fill="none" stroke="#BEF264" stroke-width="2.5"></path>
+                                        <circle cx="220" cy="58" r="4" fill="#BEF264"></circle>
+                                        <circle cx="460" cy="32" r="4" fill="#BEF264"></circle>
+                                        <circle cx="600" cy="12" r="5" fill="#F97316"></circle>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Translucent Sticky Explorer Footer Action Bar -->
+                        <div class="px-5 sm:px-8 py-4 bg-[#050505]/75 backdrop-blur-2xl border-t border-white/[0.1] flex flex-wrap items-center justify-between gap-4">
+                            <div class="flex items-center gap-3 text-xs text-[#C3CEB5]">
+                                <span>Active WinMix Slip:</span>
+                                <span id="selection-summary" class="text-[#F4F4F6] font-medium" style="font-family: 'JetBrains Mono', monospace;">4 Home • 3 Draw • 1 Away</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button type="button" id="reset-routes-btn" class="px-4 py-2 rounded-xl bg-[#121212]/90 border border-white/[0.1] text-xs font-medium text-[#F4F4F6] hover:bg-white/[0.1] transition-colors">
+                                    Reset to Draw Equilibrium
+                                </button>
+                                <button type="button" id="commit-state-btn" class="px-5 py-2 rounded-xl bg-[#BEF264] text-[#050505] text-xs font-medium tracking-tight transition-all hover:brightness-105" style="box-shadow: 0 0 20px -4px rgba(190,242,100,0.5);">
+                                    Lock WinMix Prediction
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dual-Pane 50/50 Spatial Stadium Blueprint Showcase -->
+        <section id="spatial-blueprint" class="my-24">
+            <div class="flex flex-col lg:flex-row items-stretch gap-8">
+                <!-- Left 50%: Stadium Visual & Tactical Analyst Feed -->
+                <div class="w-full lg:w-1/2 p-[1px] rounded-2xl bg-gradient-to-br from-white/25 via-white/10 to-transparent">
+                    <div class="h-full bg-[#050505]/75 backdrop-blur-2xl rounded-[15px] p-6 flex flex-col justify-between space-y-6">
+                        <div class="relative rounded-xl overflow-hidden border border-white/[0.12] h-64">
+                            <img src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1600&q=80" alt="Camp Nou panoramic stadium bowl under sunset sky" class="w-full h-full object-cover object-[50%_70%] opacity-85" style="filter: contrast(1.15) saturate(1.2);">
+                            <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(5,5,5,0.15) 10%, rgba(5,5,5,0.92) 100%);"></div>
+                            <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between">
+                                <div>
+                                    <span class="text-xs uppercase tracking-widest text-[#BEF264]">FIXED VIEWPORT ARCHITECTURE</span>
+                                    <h3 class="text-lg font-medium tracking-tight text-[#F4F4F6] mt-0.5">Cinematic Darkening & Pitch Focus</h3>
+                                </div>
+                                <span class="text-xs px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-md text-[#F4F4F6] border border-white/10" style="font-family: 'JetBrains Mono', monospace;">2048×2048 RAW</span>
+                            </div>
+                        </div>
+
+                        <!-- Live Tactical Analyst Signatures -->
+                        <div class="space-y-2.5">
+                            <div class="text-xs uppercase tracking-widest text-[#C3CEB5]">LIVE ANALYST TELEMETRY COMMITS</div>
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-[#121212]/80 backdrop-blur-md border border-white/[0.08]">
+                                <div class="flex items-center gap-3">
+                                    <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/4f5668c5-fc4a-44e0-bc5e-a664189d3c31_1600w.jpg" alt="Elena Navarro" class="w-8 h-8 rounded-full object-cover object-top border border-white/20">
+                                    <div>
+                                        <div class="text-xs font-medium text-[#F4F4F6]">Elena Navarro • Lead Spatial Analyst</div>
+                                        <div class="text-xs text-[#C3CEB5]">Calibrated Camp Nou sunset vignette & pitch contrast</div>
+                                    </div>
+                                </div>
+                                <span class="text-xs text-[#BEF264]" style="font-family: 'JetBrains Mono', monospace;">0.3s ago</span>
+                            </div>
+
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-[#121212]/80 backdrop-blur-md border border-white/[0.08]">
+                                <div class="flex items-center gap-3">
+                                    <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/2f563338-39fa-47ea-9761-658d4f3f84db_1600w.jpg" alt="Jordi Puig" class="w-8 h-8 rounded-full object-cover object-top border border-white/20">
+                                    <div>
+                                        <div class="text-xs font-medium text-[#F4F4F6]">Jordi Puig • Match Explorer Architect</div>
+                                        <div class="text-xs text-[#C3CEB5]">Locked neon blueprint vectors to scroll-invariant layer</div>
+                                    </div>
+                                </div>
+                                <span class="text-xs text-[#C3CEB5]" style="font-family: 'JetBrains Mono', monospace;">6m ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right 50%: Deep Visual & Telemetry Specifications -->
+                <div class="w-full lg:w-1/2 flex flex-col justify-between space-y-6">
+                    <div class="bg-[#050505]/60 backdrop-blur-xl p-6 rounded-2xl border border-white/[0.1]">
+                        <span class="text-xs uppercase tracking-widest text-[#BEF264] font-medium">VISUAL ENGINEERING</span>
+                        <h2 class="scroll-masked-heading text-2xl sm:text-4xl font-medium tracking-tight text-[#F4F4F6] mt-2 flex flex-wrap gap-x-2.5 gap-y-1">
+                            <span class="overflow-hidden inline-block"><span class="scroll-word inline-block translate-y-full">Unwavering</span></span>
+                            <span class="overflow-hidden inline-block"><span class="scroll-word inline-block translate-y-full">stadium</span></span>
+                            <span class="overflow-hidden inline-block"><span class="scroll-word inline-block translate-y-full text-[#C3CEB5]">immersion</span></span>
+                            <span class="overflow-hidden inline-block"><span class="scroll-word inline-block translate-y-full">on</span></span>
+                            <span class="overflow-hidden inline-block"><span class="scroll-word inline-block translate-y-full text-[#BEF264]">scroll.</span></span>
+                        </h2>
+                        <p class="text-sm font-light text-[#F4F4F6]/80 mt-3 leading-relaxed">
+                            The high-angle Camp Nou panorama acts as a fixed spatial canvas across the entire WinMix ecosystem—combining dramatic orange and purple dusk tones with deep crimson, blaugrana blue, and bright pitch green while preserving effortless text legibility.
+                        </p>
+                    </div>
+
+                    <!-- Interactive Specification Modules -->
+                    <div class="space-y-3">
+                        <div class="p-[1px] rounded-2xl bg-gradient-to-br from-[#BEF264]/35 via-white/10 to-transparent">
+                            <div class="bg-[#050505]/80 backdrop-blur-xl rounded-[15px] p-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-8 h-8 rounded-xl bg-[#BEF264]/15 border border-[#BEF264]/35 flex items-center justify-center text-[#BEF264]">
+                                            <iconify-icon icon="solar:Gallery-wide-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                                        </span>
+                                        <span class="text-sm font-medium text-[#F4F4F6]">Cinematic Darkening, Vignette & Grain</span>
+                                    </div>
+                                    <span class="text-xs text-[#BEF264]" style="font-family: 'JetBrains Mono', monospace;">MULTI-LAYER</span>
+                                </div>
+                                <p class="text-xs font-light text-[#C3CEB5] mt-2.5 pl-11 leading-relaxed">
+                                    Radial vignette masking, fine SVG fractal noise, and subtle color grading prevent visual fatigue while keeping the sunset horizon vibrant.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="p-[1px] rounded-2xl bg-gradient-to-br from-white/20 via-white/5 to-transparent">
+                            <div class="bg-[#050505]/80 backdrop-blur-xl rounded-[15px] p-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-8 h-8 rounded-xl bg-[#121212] border border-white/[0.1] flex items-center justify-center text-[#C3CEB5]">
+                                            <iconify-icon icon="solar:devices-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                                        </span>
+                                        <span class="text-sm font-medium text-[#F4F4F6]">Responsive Stadium Focus (Mobile & Desktop)</span>
+                                    </div>
+                                    <span class="text-xs text-[#C3CEB5]" style="font-family: 'JetBrains Mono', monospace;">52% 62% FOCUS</span>
+                                </div>
+                                <p class="text-xs font-light text-[#C3CEB5] mt-2.5 pl-11 leading-relaxed">
+                                    Custom focal-point positioning keeps the illuminated green pitch and sunset crest centered on both narrow mobile viewports and ultra-wide monitors.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="p-[1px] rounded-2xl bg-gradient-to-br from-white/20 via-white/5 to-transparent">
+                            <div class="bg-[#050505]/80 backdrop-blur-xl rounded-[15px] p-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-8 h-8 rounded-xl bg-[#121212] border border-white/[0.1] flex items-center justify-center text-[#C3CEB5]">
+                                            <iconify-icon icon="solar:layers-linear" stroke-width="1.5" class="text-base"></iconify-icon>
+                                        </span>
+                                        <span class="text-sm font-medium text-[#F4F4F6]">Translucent Blur Explorer & Neon Blueprint</span>
+                                    </div>
+                                    <span class="text-xs text-[#10B981]" style="font-family: 'JetBrains Mono', monospace;">AAA CONTRAST</span>
+                                </div>
+                                <p class="text-xs font-light text-[#C3CEB5] mt-2.5 pl-11 leading-relaxed">
+                                    Frosted backdrop-blur-2xl sidebars and headers allow the Camp Nou colors to bleed softly through the chrome while maintaining crisp typography.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3-Column Telemetry Primitives Grid -->
+        <section id="primitives" class="pt-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="p-[1px] rounded-2xl bg-gradient-to-br from-[#BEF264]/35 via-white/10 to-transparent transition-transform duration-300 hover:-translate-y-1">
+                    <div class="h-full bg-[#050505]/80 backdrop-blur-2xl rounded-[15px] p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-[#121212] border border-white/[0.1] flex items-center justify-center text-[#BEF264] mb-5">
+                                <iconify-icon icon="solar:compass-square-linear" stroke-width="1.5" class="text-xl"></iconify-icon>
+                            </div>
+                            <h3 class="text-base font-medium tracking-tight text-[#F4F4F6]">Unified Home & Explorer Canvas</h3>
+                            <p class="mt-2 text-xs font-light text-[#C3CEB5] leading-relaxed">
+                                Seamless visual continuity between the hero landing arena and the deep Match Explorer matrix without jarring background resets.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#C3CEB5]" style="font-family: 'JetBrains Mono', monospace;">
+                            <span>FIXED ATTACHMENT</span>
+                            <iconify-icon icon="solar:arrow-right-up-linear" stroke-width="1.5" class="text-[#BEF264] text-sm"></iconify-icon>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-[1px] rounded-2xl bg-gradient-to-br from-white/20 via-white/5 to-transparent transition-transform duration-300 hover:-translate-y-1">
+                    <div class="h-full bg-[#050505]/80 backdrop-blur-2xl rounded-[15px] p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-[#121212] border border-white/[0.1] flex items-center justify-center text-[#F97316] mb-5">
+                                <iconify-icon icon="solar:pallete-2-linear" stroke-width="1.5" class="text-xl"></iconify-icon>
+                            </div>
+                            <h3 class="text-base font-medium tracking-tight text-[#F4F4F6]">Sunset & Pitch Color Grading</h3>
+                            <p class="mt-2 text-xs font-light text-[#C3CEB5] leading-relaxed">
+                                Balances warm dusk oranges and purples against Blaugrana crimson, royal blue, and vibrant turf green under a dark-glass veil.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#C3CEB5]" style="font-family: 'JetBrains Mono', monospace;">
+                            <span>LUT GRADED</span>
+                            <iconify-icon icon="solar:arrow-right-up-linear" stroke-width="1.5" class="text-white/50 text-sm"></iconify-icon>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-[1px] rounded-2xl bg-gradient-to-br from-white/20 via-white/5 to-transparent transition-transform duration-300 hover:-translate-y-1">
+                    <div class="h-full bg-[#050505]/80 backdrop-blur-2xl rounded-[15px] p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-[#121212] border border-white/[0.1] flex items-center justify-center text-[#BEF264] mb-5">
+                                <iconify-icon icon="solar:ruler-cross-pen-linear" stroke-width="1.5" class="text-xl"></iconify-icon>
+                            </div>
+                            <h3 class="text-base font-medium tracking-tight text-[#F4F4F6]">Neon Blueprint Vector Grid</h3>
+                            <p class="mt-2 text-xs font-light text-[#C3CEB5] leading-relaxed">
+                                Preserves geometric telemetry overlays, 1px gradient borders, and high-elevation card stacks for instant analytical scanning.
+                            </p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#C3CEB5]" style="font-family: 'JetBrains Mono', monospace;">
+                            <span>VECTOR LOCK</span>
+                            <iconify-icon icon="solar:arrow-right-up-linear" stroke-width="1.5" class="text-white/50 text-sm"></iconify-icon>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Simulate Slip Glass Modal (Hidden by default) -->
+    <div id="provision-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+        <div class="w-full max-w-md p-[1px] rounded-2xl bg-gradient-to-br from-[#BEF264]/50 via-white/15 to-transparent" style="box-shadow: 0 25px 70px rgba(0,0,0,0.95);">
+            <div class="bg-[#050505]/95 backdrop-blur-2xl rounded-[15px] p-6 space-y-5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-[#BEF264]/15 border border-[#BEF264]/35 flex items-center justify-center text-[#BEF264]">
+                            <iconify-icon icon="solar:bolt-circle-linear" stroke-width="1.5"></iconify-icon>
+                        </span>
+                        <h3 id="modal-title" class="text-base font-medium tracking-tight text-[#F4F4F6]">Simulate Camp Nou Accumulator</h3>
+                    </div>
+                    <button type="button" id="close-modal-btn" aria-label="Close modal" class="text-[#C3CEB5] hover:text-[#F4F4F6]">
+                        <iconify-icon icon="solar:close-circle-linear" stroke-width="1.5" class="text-lg"></iconify-icon>
+                    </button>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label for="shard-name" class="block text-xs uppercase tracking-wider text-[#C3CEB5] mb-1.5">SLIP IDENTIFIER</label>
+                        <input id="shard-name" type="text" value="camp-nou-matchday-06-slip" class="w-full bg-[#121212] border border-white/[0.12] rounded-xl px-3.5 py-2.5 text-xs text-[#F4F4F6] focus:outline-none focus:border-[#BEF264]" style="font-family: 'JetBrains Mono', monospace;">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-[#C3CEB5] mb-1.5">MONTE CARLO ENGINE</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="p-2.5 rounded-xl bg-[#BEF264]/15 border border-[#BEF264]/40 text-xs text-[#BEF264] font-medium">10,000 Pitch Runs</div>
+                            <div class="p-2.5 rounded-xl bg-[#121212] border border-white/[0.1] text-xs text-[#C3CEB5]">Kelly Criterion</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl bg-[#121212] border border-white/[0.1] text-xs text-[#F4F4F6]">Cancel</button>
+                    <button type="button" id="confirm-provision-btn" class="px-4 py-2 rounded-xl bg-[#BEF264] text-[#050505] text-xs font-medium">Run Simulation</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Status Toast -->
+    <div id="status-toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+        <div class="p-[1px] rounded-xl bg-gradient-to-br from-[#BEF264]/50 via-white/15 to-transparent">
+            <div class="bg-[#050505]/95 backdrop-blur-2xl rounded-[11px] px-4 py-3 flex items-center gap-2.5 text-xs text-[#F4F4F6]">
+                <iconify-icon icon="solar:verified-check-linear" stroke-width="1.5" class="text-[#BEF264] text-base"></iconify-icon>
+                <span id="toast-message">WinMix predictions locked across 8 fixtures.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Translucent Footer -->
+    <footer class="w-full max-w-7xl mx-auto px-4 sm:px-8 py-8 border-t border-white/[0.12] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-light text-[#C3CEB5] relative z-10">
+        <div class="flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-[#BEF264]"></span>
+            <span class="text-[#F4F4F6] font-medium">Win<span class="text-[#BEF264]">Mix</span></span>
+            <span>— Camp Nou Fixed Panorama & Match Explorer</span>
+        </div>
+        <div class="flex items-center gap-6">
+            <a href="#home-hero" class="hover:text-[#F4F4F6] transition-colors">Home Arena</a>
+            <a href="#match-explorer" class="hover:text-[#F4F4F6] transition-colors">Match Explorer</a>
+            <a href="#spatial-blueprint" class="hover:text-[#F4F4F6] transition-colors">Blueprint Specs</a>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Masked staggered word reveal for Hero Heading
+            gsap.to(".reveal-word", {
+                y: "0%",
+                duration: 0.7,
+                stagger: 0.07,
+                ease: "power3.out",
+                delay: 0.1
+            });
+
+            // Scroll-triggered masked word reveal for Visual Engineering Heading
+            gsap.to(".scroll-word", {
+                scrollTrigger: {
+                    trigger: ".scroll-masked-heading",
+                    start: "top 88%"
+                },
+                y: "0%",
+                duration: 0.75,
+                stagger: 0.08,
+                ease: "power3.out"
+            });
+
+            // Mouse-reactive parallax on Hero Stadium Blueprint Card
+            const stage = document.getElementById("parallax-stage");
+            const card = document.getElementById("parallax-card");
+            if (stage && card) {
+                stage.addEventListener("mousemove", (e) => {
+                    const rect = stage.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    card.style.transform = `perspective(1000px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translate3d(${x * 8}px, ${y * 8}px, 0)`;
+                });
+                stage.addEventListener("mouseleave", () => {
+                    card.style.transform = "perspective(1000px) rotateY(0deg) rotateX(0deg) translate3d(0,0,0)";
+                });
+            }
+
+            // Subtle Ambient Neon Blueprint Particle Canvas inside Match Explorer
+            const canvas = document.getElementById("shell-particles");
+            if (canvas) {
+                const ctx = canvas.getContext("2d");
+                let w = canvas.width = canvas.offsetWidth;
+                let h = canvas.height = canvas.offsetHeight;
+                const particles = Array.from({ length: 26 }, () => ({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 1.6 + 0.6,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: (Math.random() - 0.5) * 0.25
+                }));
+                function drawParticles() {
+                    ctx.clearRect(0, 0, w, h);
+                    ctx.fillStyle = "rgba(190, 242, 100, 0.45)";
+                    particles.forEach(p => {
+                        p.x = (p.x + p.vx + w) % w;
+                        p.y = (p.y + p.vy + h) % h;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                    requestAnimationFrame(drawParticles);
+                }
+                drawParticles();
+                window.addEventListener("resize", () => {
+                    w = canvas.width = canvas.offsetWidth;
+                    h = canvas.height = canvas.offsetHeight;
+                });
+            }
+
+            // Toast notification helper
+            const toast = document.getElementById("status-toast");
+            const toastMsg = document.getElementById("toast-message");
+            let toastTimer;
+            function showToast(msg) {
+                toastMsg.textContent = msg;
+                toast.classList.remove("opacity-0", "translate-y-3");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add("opacity-0", "translate-y-3");
+                }, 2600);
+            }
+
+            // Copy CLI Command
+            const copyBtn = document.getElementById("copy-cmd-btn");
+            if (copyBtn) {
+                copyBtn.addEventListener("click", () => {
+                    copyBtn.textContent = "Copied";
+                    showToast("Camp Nou telemetry command copied to clipboard.");
+                    setTimeout(() => { copyBtn.textContent = "Copy"; }, 1800);
+                });
+            }
+
+            // In-Panel Tab Switching (Match Explorer, Coefficient Matrix, xG Blueprint)
+            const tabs = document.querySelectorAll(".shell-tab");
+            const panelTitle = document.getElementById("panel-title");
+            const titles = {
+                nodes: "Match Explorer — European Night Fixtures & Outcome Matrix",
+                standings: "Club Coefficient & Expected Goal (xG) Standings Matrix",
+                analytics: "Camp Nou Real-Time xT Flow & Spatial Pressure Telemetry"
+            };
+            tabs.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const target = btn.getAttribute("data-tab");
+                    tabs.forEach(b => {
+                        b.classList.remove("text-[#BEF264]", "bg-[#BEF264]/[0.1]", "border", "border-[#BEF264]/20");
+                        b.classList.add("text-[#F4F4F6]/75");
+                        const bar = b.querySelector(".tab-bar");
+                        if (bar) bar.classList.add("hidden");
+                    });
+                    btn.classList.add("text-[#BEF264]", "bg-[#BEF264]/[0.1]", "border", "border-[#BEF264]/20");
+                    btn.classList.remove("text-[#F4F4F6]/75");
+                    const activeBar = btn.querySelector(".tab-bar");
+                    if (activeBar) activeBar.classList.remove("hidden");
+
+                    document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
+                    const activeView = document.getElementById(`view-${target}`);
+                    if (activeView) activeView.classList.remove("hidden");
+                    if (panelTitle && titles[target]) panelTitle.textContent = titles[target];
+                });
+            });
+
+            // Toggle Stadium Contrast Mode (Film vs Vivid Panorama)
+            const contrastBtn = document.getElementById("toggle-backdrop-focus");
+            const contrastBadge = document.getElementById("contrast-badge");
+            let vividMode = false;
+            contrastBtn?.addEventListener("click", () => {
+                vividMode = !vividMode;
+                const bgImg = document.querySelector("div.fixed.inset-0.-z-20 img");
+                if (bgImg) {
+                    bgImg.style.filter = vividMode
+                        ? "saturate(1.45) contrast(1.18) brightness(0.82)"
+                        : "saturate(1.25) contrast(1.12) brightness(0.68)";
+                }
+                if (contrastBadge) {
+                    contrastBadge.textContent = vividMode ? "VIVID" : "FILM";
+                }
+                showToast(vividMode ? "Switched backdrop to Vivid Sunset Panorama." : "Switched backdrop to Cinematic Film Darkening.");
+            });
+
+            // Match Outcome Selection Pills & Live Summary Calculation
+            const summaryEl = document.getElementById("selection-summary");
+            function updateSummary() {
+                let counts = { Home: 0, Draw: 0, Away: 0 };
+                document.querySelectorAll(".corridor-card").forEach(card => {
+                    const active = card.querySelector(".route-opt.bg-\\[\\#BEF264\\]");
+                    if (active) {
+                        const pick = active.getAttribute("data-pick");
+                        if (counts[pick] !== undefined) counts[pick]++;
+                    }
+                });
+                if (summaryEl) {
+                    summaryEl.textContent = `${counts.Home} Home • ${counts.Draw} Draw • ${counts.Away} Away`;
+                }
+            }
+
+            document.querySelectorAll(".corridor-card").forEach(card => {
+                const opts = card.querySelectorAll(".route-opt");
+                opts.forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        opts.forEach(b => {
+                            b.className = "route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all";
+                        });
+                        btn.className = "route-opt px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#BEF264] text-[#050505] transition-all";
+                        card.style.background = "linear-gradient(135deg, rgba(190,242,100,0.45), rgba(249,115,22,0.2), rgba(255,255,255,0.08))";
+                        updateSummary();
+                    });
+                });
+            });
+
+            // Match Explorer Filter Search
+            const filterInput = document.getElementById("corridor-filter");
+            if (filterInput) {
+                filterInput.addEventListener("input", (e) => {
+                    const q = e.target.value.toLowerCase();
+                    document.querySelectorAll(".corridor-card").forEach(card => {
+                        const text = card.textContent.toLowerCase();
+                        card.style.display = text.includes(q) ? "" : "none";
+                    });
+                });
+            }
+
+            // Telemetry Model Pill Toggle
+            const profilePills = document.querySelectorAll(".profile-pill");
+            profilePills.forEach(pill => {
+                pill.addEventListener("click", () => {
+                    profilePills.forEach(p => {
+                        p.className = "profile-pill px-3 py-1 rounded-lg text-xs font-normal text-[#C3CEB5] hover:text-[#F4F4F6] transition-all";
+                    });
+                    pill.className = "profile-pill px-3 py-1 rounded-lg text-xs font-medium bg-[#BEF264] text-[#050505] transition-all";
+                    showToast(`Switched Explorer weighting to ${pill.textContent.trim()}.`);
+                });
+            });
+
+            // Commit & Reset Buttons
+            document.getElementById("commit-state-btn")?.addEventListener("click", () => {
+                showToast("WinMix match slip locked with Camp Nou telemetry stamp.");
+            });
+            document.getElementById("reset-routes-btn")?.addEventListener("click", () => {
+                document.querySelectorAll(".corridor-card").forEach(card => {
+                    const opts = card.querySelectorAll(".route-opt");
+                    opts.forEach((b, idx) => {
+                        if (idx === 1) {
+                            b.className = "route-opt px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#BEF264] text-[#050505] transition-all";
+                        } else {
+                            b.className = "route-opt px-2.5 py-1.5 rounded-xl text-xs font-normal bg-[#121212]/90 text-[#C3CEB5] hover:text-[#F4F4F6] border border-white/[0.1] transition-all";
+                        }
+                    });
+                });
+                updateSummary();
+                showToast("All 8 fixtures reset to Draw equilibrium.");
+            });
+
+            // Modal Toggle
+            const modal = document.getElementById("provision-modal");
+            const openModal = document.getElementById("deploy-modal-trigger");
+            const closeModal = document.getElementById("close-modal-btn");
+            const cancelModal = document.getElementById("cancel-modal-btn");
+            const confirmModal = document.getElementById("confirm-provision-btn");
+
+            function hideModal() {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+            openModal?.addEventListener("click", () => {
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            });
+            closeModal?.addEventListener("click", hideModal);
+            cancelModal?.addEventListener("click", hideModal);
+            confirmModal?.addEventListener("click", () => {
+                const shard = document.getElementById("shard-name")?.value || "camp-nou-slip";
+                hideModal();
+                showToast(`Simulated ${shard} across 10,000 Monte Carlo runs.`);
+            });
+        });
+    </script>
+</body>
+</html>
