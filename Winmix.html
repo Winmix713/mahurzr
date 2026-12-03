@@ -1,0 +1,792 @@
+
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WINMIX · Stadium Audit Dashboard 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10141b;--fg:#eef2f7;--mut:#9ba8b8;--card:#181f29;--bd:#303b49;--ac:#82aaff;--er:#ed7373;--wa:#e6ad55;--ok:#55c98a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="light"]{--bg:#f3f5f8;--fg:#17202b;--mut:#647184;--card:#fff;--bd:#d8dee8;--ac:#245fbd;--er:#bd3e46;--wa:#966000;--ok:#21794b;color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1320px;margin:0 auto;padding:28px 24px}
+.box,.c,.up,.pc,.wrap{box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.box{padding:18px;border-radius:14px}.c{padding:14px;border-radius:12px}.c b{font-size:24px}.up{padding:14px;border-radius:14px}.tabs{gap:8px}.tabs button,.sw button{transition:background .15s ease,border-color .15s ease}
+button,input[type=number],select{min-height:38px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 60%,transparent);outline-offset:2px}
+th{z-index:1}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 12px;font-size:13px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input[type=number]{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+input[type=number]{width:80px}label{color:var(--mut);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}.c b{display:block;font-size:20px}.c span{color:var(--mut);font-size:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.tabs button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 9px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+th{cursor:pointer;position:sticky;top:0;background:var(--card);color:var(--mut)}th:first-child,td:first-child{text-align:left}
+.ERROR{color:var(--er)}.WARNING{color:var(--wa)}.INFO{color:var(--mut)}.note{color:var(--mut);font-size:12px;margin:6px 0}
+.sw{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}.sw button.on{background:var(--ac);color:#fff;border-color:var(--ac)}.sw button.off{opacity:.55}
+.ups{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:10px}
+.up{border:1px solid var(--bd);border-radius:10px;padding:10px;background:var(--bg)}.up.ok{border-color:var(--ok)}.up h3{margin:0 0 8px;font-size:15px}.file-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bd);font-size:12px}.file-row span{overflow-wrap:anywhere}
+.dz{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;text-align:center;min-height:84px;padding:10px;margin-bottom:8px;border:2px dashed var(--bd);border-radius:10px;cursor:pointer}
+.dz.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}.dz input{display:none}.dz b{word-break:break-all}.dz span{color:var(--mut);font-size:12px}
+button:disabled{opacity:.45;cursor:default}
+select,input[type=text]{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;min-height:38px;max-width:100%}select{min-width:220px}input[type=text]{min-width:220px}
+dialog.mdl{position:fixed;inset:0 0 0 auto;margin:0;width:min(456px,100vw);max-width:none;height:89dvh;max-height:89dvh;padding:0;border:0;background:transparent;color:var(--fg);overflow:visible}
+dialog.mdl::backdrop{background:rgba(18,22,24,.35);backdrop-filter:blur(1px)}
+.mdl-b{display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden;border:1px solid var(--bd);border-top:0;border-right:0;border-radius:0 0 0 20px;background:var(--card);color:var(--fg);box-shadow:-16px 12px 48px rgba(14,18,24,.18)}
+.mdl[open] .mdl-b{animation:drawer-in .22s cubic-bezier(.2,.7,.25,1) both}@keyframes drawer-in{from{transform:translateX(18px);opacity:.88}to{transform:translateX(0);opacity:1}}
+.mdl-h{display:flex;flex:none;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--bd);background:var(--card)}.mdl-h h2{margin:0;font-size:23px;line-height:1.2;letter-spacing:-.035em}.mdl-close{display:grid;place-items:center;width:48px;height:48px;flex:none;border:1px solid var(--bd);border-radius:50%;background:var(--bg);color:var(--fg)}.mdl-close svg{width:18px;height:18px}.mdl-close:hover{background:var(--surface2);border-color:var(--border2)}
+.mdl-scroll{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px 22px}.mdl-scroll:focus-visible{outline:2px solid color-mix(in srgb,var(--ac) 70%,transparent);outline-offset:-2px;border-radius:4px}.pair-controls{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:end;gap:8px}.pair-controls label{display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--mut);font-size:11px;font-weight:600}.pair-controls select{width:100%;min-width:0;padding:7px 8px}.pair-controls #msw{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%}.pair-controls #msw svg{width:17px;height:17px}.pair-description{margin:12px 0;color:var(--mut);font-size:11px;line-height:1.55}.mdl-footer{display:flex;flex:none;justify-content:center;padding:12px 20px 18px;border-top:1px solid var(--bd);background:var(--card)}.mdl-cta{width:176px;height:48px;border:0;border-radius:999px;background:var(--fg);color:var(--bg);font-size:12px;font-weight:700;letter-spacing:.015em}.mdl-cta:hover{transform:translateY(-1px);opacity:.92}
+.pg{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
+.pc{border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--surface2);min-width:0}.pc h3{margin:0 0 6px;font-size:15px}.pc h4{margin:10px 0 4px;font-size:13px;color:var(--mut)}
+.pc th{position:static}.pc .wrap{max-height:200px;overflow:auto}
+/* Reference-inspired audit dashboard: charcoal surfaces, violet focus, luminous provider cards */
+:root{--bg:#1b1b1e;--fg:#f6f6f8;--mut:#a1a1aa;--card:#1a1a1d;--bd:#2e2e33;--ac:#7c71ff;--er:#ff777d;--wa:#f4b860;--ok:#43d39e;color-scheme:dark;--surface2:#232327;--border2:#3d3d44;--shadow:0 2px 6px rgba(0,0,0,.3),0 18px 40px rgba(0,0,0,.28);--radius-lg:14px}
+:root[data-theme="light"]{--bg:#e9e9ee;--fg:#1d1d24;--mut:#777783;--card:#fff;--bd:#e1e1e7;--ac:#6558e9;--er:#c84650;--wa:#966000;--ok:#12835f;color-scheme:light;--surface2:#f7f7f9;--border2:#cfcfd6;--shadow:0 2px 6px rgba(30,30,60,.08),0 16px 34px rgba(30,30,60,.12)}
+*{box-sizing:border-box}body{min-height:100dvh;background:radial-gradient(ellipse at 50% -30%,rgba(101,88,233,.12),transparent 55%),var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}main{max-width:1440px;padding:28px clamp(16px,3vw,40px) 48px}button,input,select{font:inherit;color:var(--fg)}button{cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .15s ease}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 50%,transparent);outline-offset:2px}.head{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 0 22px;border-bottom:1px solid var(--bd);margin-bottom:22px}.brand{display:flex;align-items:flex-start;gap:14px;min-width:0}.brand-mark{width:42px;height:42px;display:grid;place-items:center;flex:none;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:conic-gradient(from 30deg,#f0a5c9,#a983ee 26%,#69c9dc 51%,#b8e9bc 74%,#ffd28e 88%,#f0a5c9);color:#29252d;font-weight:800;box-shadow:0 2px 12px rgba(177,144,232,.24)}.eyebrow{margin:0 0 4px;color:var(--mut);font-size:10px;line-height:1.2;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.head h1{margin:0;font-size:clamp(24px,2.5vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.045em}.version{display:inline-flex;vertical-align:middle;align-items:center;margin-left:8px;padding:3px 7px;border:1px solid var(--bd);border-radius:7px;background:var(--surface2);color:var(--fg);font:600 10px ui-monospace,monospace;letter-spacing:0}.subtitle{margin:6px 0 0;max-width:65ch;color:var(--mut);font-size:13px}.head-actions{display:flex;align-items:center;gap:10px;flex:none}.status,.status-tag{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--mut);font-size:10px;font-weight:700;letter-spacing:.05em}.status-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 16%,transparent)}.icon-btn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:11px;background:var(--card);color:var(--fg);font-size:20px}.icon-btn:hover{border-color:var(--ac);color:var(--ac)}
+.box{margin-bottom:16px;padding:17px;border:1px solid var(--bd);border-radius:var(--radius-lg);background:linear-gradient(145deg,color-mix(in srgb,var(--card) 86%,var(--surface2)),var(--card));box-shadow:inset 0 1px 0 rgba(255,255,255,.035),var(--shadow)}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.section-head h2{margin:0;font-size:17px;line-height:1.25;letter-spacing:-.02em}.section-head .eyebrow{margin-bottom:5px}.status-tag{padding:5px 8px;font-size:9px;white-space:nowrap}.ups{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-bottom:14px}.up{min-width:0;padding:13px;border:1px solid var(--bd);border-radius:12px;background:color-mix(in srgb,var(--card) 75%,var(--bg));box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 1px 2px rgba(0,0,0,.2)}.up.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--bd))}.up h3{margin:0 0 10px;font-size:13px;font-weight:700}.dz{min-height:94px;margin:0 0 8px;border:1px dashed var(--border2);border-radius:10px;background:var(--card);transition:border-color .15s,background .15s}.dz:hover,.dz.over{border-color:var(--ac);background:var(--surface2)}.dz b{max-width:100%;font-size:12px;color:var(--fg)}.dz span{color:var(--mut);font-size:10px}.file-row{border-color:var(--bd);color:var(--mut)}
+.audit-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:12px;border:1px solid var(--bd);border-radius:11px;background:var(--surface2)}.audit-controls label,.field{display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--mut);font-size:11px;font-weight:600}.audit-controls input,.alias-form input,.alias-form select,#tableSearch{min-height:39px;border:1px solid var(--border2);border-radius:9px;background:var(--card);padding:7px 10px}.audit-controls input[type=number]{width:120px}.audit-controls button,.alias-form button,#pagination button{min-height:39px;padding:7px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--card);font-size:11px;font-weight:600}.audit-controls button:hover,#pagination button:hover{border-color:var(--ac)}button.p,.alias-form button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button.p:hover{filter:brightness(1.08)}.import-help{margin-top:11px;color:var(--mut);font-size:11px}.import-help summary{width:max-content;max-width:100%;cursor:pointer;color:var(--mut);font-weight:600}.import-help p{max-width:100ch;line-height:1.65}
+.alias-panel .note{margin:0 0 12px}.alias-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:10px}.alias-form select,.alias-form input{width:100%;min-width:0}.alias-list ul{display:flex;flex-wrap:wrap;gap:7px;list-style:none;padding:0!important;margin:12px 0 0!important}.alias-list li{display:flex;align-items:center;gap:7px;padding:5px 7px;border:1px solid var(--bd);border-radius:8px;background:var(--surface2);color:var(--fg);font-size:11px}.alias-list li button{border:0;border-radius:5px;background:transparent;color:var(--mut);font-size:10px}.alias-list li button:hover{color:var(--er)}
+.cards{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:4px 0 14px}.c{border:1px solid var(--bd);border-radius:12px;background:var(--card);box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 1px 2px rgba(0,0,0,.2)}.c b{font:600 23px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.04em}.c span{color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.045em}.box#auditMeta{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;color:var(--mut)}.sw{gap:7px;margin:14px 0 8px}.sw button,.tabs button{padding:7px 11px;border:1px solid var(--bd);border-radius:9px;background:var(--card);color:var(--mut);font-size:11px;font-weight:600}.sw button.on{background:var(--ac);border-color:var(--ac);color:white}.sw button.off{opacity:.5}.tabs{gap:6px;margin:0 0 10px}.tabs button.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}#info{min-height:18px;font-size:11px}.wrap{border:1px solid var(--bd);border-radius:12px;background:var(--card);box-shadow:0 5px 18px rgba(0,0,0,.12)}table{font-size:11px}th,td{padding:9px 11px;border-color:var(--bd)}th{font-size:9px;text-transform:uppercase;letter-spacing:.04em}tbody tr:hover{background:color-mix(in srgb,var(--ac) 5%,transparent)}#tableSearch{width:min(280px,100%);font-size:11px}#pagination{justify-content:center;margin-top:9px}#pagination span{color:var(--mut);font-size:11px}.mdl{background:rgba(15,15,18,.76);backdrop-filter:blur(8px)}.mdl-b{border-color:var(--bd);border-radius:16px;box-shadow:var(--shadow)}.pc{border-color:var(--bd);border-radius:12px;background:var(--surface2)}
+:root[data-theme="light"] .brand-mark{border-color:rgba(0,0,0,.1);box-shadow:0 2px 12px rgba(177,144,232,.18),inset 0 1px rgba(255,255,255,.72)}:root[data-theme="light"] .box,:root[data-theme="light"] .up,:root[data-theme="light"] .c{box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1px 2px rgba(30,30,60,.06),var(--shadow)}
+#sum .metric-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:126px;padding:13px 14px 12px;overflow:hidden;border-left:2px solid var(--metric-tone,var(--ac));background:linear-gradient(145deg,color-mix(in srgb,var(--metric-tone,var(--ac)) 9%,var(--card)),var(--card));box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 8px 22px rgba(0,0,0,.16)}#sum .metric-card::after{position:absolute;top:0;right:0;left:0;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--metric-tone,var(--ac)) 65%,transparent),transparent 82%);content:""}#sum .tone-positive{--metric-tone:var(--ok)}#sum .tone-warning{--metric-tone:var(--wa)}#sum .tone-danger{--metric-tone:var(--er)}#sum .tone-accent{--metric-tone:var(--ac)}#sum .tone-neutral{--metric-tone:var(--mut)}.metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.metric-label{color:var(--mut);font-size:10px;font-weight:700;letter-spacing:.075em;text-transform:uppercase}.metric-indicator{width:8px;height:8px;flex:none;border-radius:50%;background:var(--metric-tone,var(--ac));box-shadow:0 0 0 4px color-mix(in srgb,var(--metric-tone,var(--ac)) 13%,transparent)}#sum .metric-value{display:block;color:var(--fg);font:600 clamp(25px,2vw,32px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.055em;font-variant-numeric:tabular-nums}#sum .metric-detail{color:var(--mut);font-size:9px;font-weight:600;letter-spacing:.06em}
+@media(max-width:767px){main{padding:20px 15px 36px}.head{align-items:flex-start}.brand{gap:10px}.brand-mark{width:36px;height:36px}.head h1{font-size:24px}.subtitle{font-size:12px}.head-actions{gap:7px}.head-actions .status{display:none}.box{padding:14px}.audit-controls{align-items:stretch}.audit-controls label{flex:1 1 140px}.audit-controls button{flex:1 1 170px}.alias-form{grid-template-columns:1fr 1fr}.alias-form button{grid-column:1/-1}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){dialog.mdl{height:92dvh;max-height:92dvh}.mdl-b{border-radius:0 0 0 16px}main{padding-inline:12px}.head{gap:8px}.brand{gap:9px}.brand-mark{width:33px;height:33px}.head h1{font-size:21px}.version{font-size:9px;margin-left:4px;padding:2px 5px}.subtitle{font-size:11px}.head-actions .icon-btn{width:36px;height:36px}.section-head h2{font-size:15px}.status-tag{font-size:8px}.ups{grid-template-columns:minmax(0,1fr)}.audit-controls{padding:9px;gap:8px}.audit-controls label{flex-basis:calc(50% - 5px)}.audit-controls input[type=number]{width:100%}.audit-controls button{flex-basis:100%}.alias-form{grid-template-columns:1fr}.alias-form button{grid-column:auto}.c{padding:9px}.c b{font-size:20px}.c span{font-size:9px}#sum .metric-card{min-height:112px;padding:11px;gap:11px}#sum .metric-value{font-size:24px}.metric-label{font-size:9px}.metric-detail{font-size:8px}.sw{overflow-x:auto;flex-wrap:nowrap;padding:2px 0 5px}.sw button{white-space:nowrap}.row[style*="margin-bottom"]{align-items:stretch}.row[style*="margin-bottom"] label{width:100%}#tableSearch{width:100%}.mdl-h h2{font-size:22px}.pg{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}.mdl[open] .mdl-b{animation:none}}
+
+/* ================================================================
+   WINMIX AUDIT DASHBOARD — Pair Explorer visual language
+   Charcoal surfaces / restrained violet / soft inset highlights
+   ================================================================ */
+:root{
+  --bg:#1b1b1e;--fg:#f6f6f8;--mut:#a1a1aa;--card:#1a1a1d;
+  --bd:#2e2e33;--border2:#3d3d44;--surface2:#232327;--elev:#2c2c31;
+  --ac:#7c71ff;--er:#ff777d;--wa:#f4b860;--ok:#43d39e;
+  --shadow:0 2px 6px rgba(0,0,0,.30),0 18px 40px rgba(0,0,0,.28);
+  --radius-sm:8px;--radius-md:11px;--radius-lg:14px;--radius-xl:20px;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#e9e9ee;--fg:#1d1d24;--mut:#777783;--card:#fff;
+  --bd:#e1e1e7;--border2:#cfcfd6;--surface2:#f7f7f9;--elev:#eeeef2;
+  --ac:#6558e9;--er:#c84650;--wa:#966000;--ok:#12835f;
+  --shadow:0 2px 6px rgba(30,30,60,.08),0 16px 34px rgba(30,30,60,.12);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{
+  min-height:100dvh;
+  background:radial-gradient(ellipse at 50% -30%,rgba(101,88,233,.12),transparent 55%),var(--bg);
+  color:var(--fg);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;font-feature-settings:"cv02","cv03","cv04","cv11";
+  transition:background-color .2s,color .2s;
+}
+main{max-width:1440px;margin:0 auto;padding:28px clamp(16px,3vw,40px) 48px}
+button,input,select{font:inherit;color:var(--fg)}
+button{cursor:pointer;transition:background .16s,border-color .16s,color .16s,transform .16s,box-shadow .16s}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 48%,transparent);outline-offset:2px}
+::selection{background:rgba(124,113,255,.38);color:#fff}
+
+/* Header / identity */
+.head{align-items:center;gap:20px;padding:0 0 22px;margin-bottom:22px;border-bottom:1px solid var(--bd)}
+.brand{align-items:flex-start;gap:14px}
+.brand-mark{
+  width:42px;height:42px;border:1px solid rgba(255,255,255,.18);border-radius:50%;
+  background:conic-gradient(from 30deg,#f0a5c9,#a983ee 26%,#69c9dc 51%,#b8e9bc 74%,#ffd28e 88%,#f0a5c9);
+  color:transparent;font-size:0;box-shadow:0 2px 12px rgba(177,144,232,.24),inset 0 1px rgba(255,255,255,.3);
+}
+.eyebrow{color:var(--mut);font-size:10px;font-weight:700;letter-spacing:.12em}
+.head h1{font-size:clamp(24px,2.5vw,30px);letter-spacing:-.045em}
+.subtitle{max-width:68ch;color:var(--mut);font-size:13px}
+.head-actions{gap:10px}
+.status,.status-tag{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 11px;
+  border:1px solid var(--bd);border-radius:999px;background:var(--card);
+  color:var(--mut);font-size:10px;font-weight:700;letter-spacing:.045em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 1px 2px rgba(0,0,0,.2);
+}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 15%,transparent),0 0 9px color-mix(in srgb,var(--ok) 30%,transparent)}
+.icon-btn,.mdl-close{
+  display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--bd);
+  border-radius:11px;background:var(--card);color:var(--fg);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 1px 2px rgba(0,0,0,.22);
+}
+.icon-btn:hover,.mdl-close:hover{border-color:color-mix(in srgb,var(--ac) 55%,var(--bd));background:var(--surface2);color:var(--ac)}
+.icon-btn:active,.mdl-close:active{transform:scale(.97)}
+.version{border-color:var(--bd);background:var(--surface2);color:var(--mut)}
+
+/* Main panels */
+.box{
+  margin-bottom:16px;padding:18px;border:1px solid var(--bd);border-radius:var(--radius-lg);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--card) 82%,var(--surface2)),var(--card));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 1px 2px rgba(0,0,0,.24),var(--shadow);
+}
+.section-head{align-items:center;margin-bottom:14px}
+.section-head h2{font-size:17px;font-weight:700;letter-spacing:-.025em}
+.section-head .eyebrow{margin-bottom:5px}
+.status-tag{padding:5px 9px;font-size:9px}
+.note,.import-help,.import-help p{color:var(--mut)}
+.import-help{margin-top:12px;padding-top:11px;border-top:1px solid var(--bd);font-size:11px}
+.import-help summary{cursor:pointer;width:max-content;max-width:100%;font-weight:650;color:var(--mut)}
+.import-help[open] summary{color:var(--ac)}
+.import-help p{max-width:105ch;line-height:1.7}
+
+/* Provider upload cards */
+.ups{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-bottom:14px}
+.up{
+  min-width:0;padding:13px;border:1px solid var(--bd);border-radius:13px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--card) 82%,var(--surface2)),var(--card));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 4px 14px rgba(0,0,0,.16);
+  transition:border-color .18s,transform .18s,box-shadow .18s;
+}
+.up:hover{border-color:var(--border2);transform:translateY(-1px)}
+.up.ok{border-color:color-mix(in srgb,var(--ok) 40%,var(--bd))}
+.up h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:-.01em}
+.up.ok h3:after{content:"READY";margin-left:auto;padding:3px 6px;border:1px solid color-mix(in srgb,var(--ok) 28%,transparent);border-radius:6px;background:color-mix(in srgb,var(--ok) 10%,transparent);color:var(--ok);font:700 8px "JetBrains Mono",monospace;letter-spacing:.08em}
+.dz{
+  min-height:96px;margin:0 0 9px;padding:13px;border:1px dashed var(--border2);border-radius:11px;
+  background:var(--surface2);color:var(--fg);transition:border-color .16s,background .16s,box-shadow .16s;
+}
+.dz:hover,.dz.over{border-color:var(--ac);background:var(--accent-soft,rgba(124,113,255,.08));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 15%,transparent)}
+.dz b{max-width:100%;font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.dz span{color:var(--mut);font-size:10px}
+.file-row{gap:10px;padding:7px 0;border-color:var(--bd);color:var(--mut);font-size:11px}
+.file-row button{flex:none;padding:5px 8px;border:1px solid var(--bd);border-radius:7px;background:var(--surface2);color:var(--mut);font-size:10px}
+.file-row button:hover{border-color:var(--er);color:var(--er)}
+.up>.row{margin-top:8px}
+.up>.row button{min-height:32px;padding:5px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--surface2);color:var(--mut);font-size:10px}
+.up>.row button:hover:not(:disabled){border-color:var(--er);color:var(--er)}
+
+/* Controls / aliases */
+.audit-controls{align-items:end;gap:10px;padding:13px;border:1px solid var(--bd);border-radius:12px;background:var(--surface2)}
+.audit-controls label,.field,.alias-form label{gap:6px;color:var(--mut);font-size:11px;font-weight:650}
+.audit-controls input,.alias-form input,.alias-form select,#tableSearch,.audit-controls select{
+  min-height:40px;padding:8px 11px;border:1px solid var(--border2);border-radius:9px;
+  background:var(--card);color:var(--fg);box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
+}
+.audit-controls input[type=number]{width:120px}
+select{accent-color:var(--ac)}
+.audit-controls button,.alias-form button,#pagination button{
+  min-height:40px;padding:8px 13px;border:1px solid var(--bd);border-radius:9px;
+  background:var(--card);color:var(--fg);font-size:11px;font-weight:650;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 1px 2px rgba(0,0,0,.18);
+}
+.audit-controls button:hover,.alias-form button:hover,#pagination button:hover:not(:disabled){border-color:var(--ac);color:var(--ac);background:var(--surface2)}
+button.p,.alias-form button.p{border-color:var(--ac);background:var(--ac);color:#fff;box-shadow:0 4px 12px rgba(124,113,255,.2),inset 0 1px 0 rgba(255,255,255,.16)}
+button.p:hover,.alias-form button.p:hover{border-color:#9188ff;background:#7165f2;color:#fff;filter:none;transform:translateY(-1px)}
+button:disabled{opacity:.42;cursor:not-allowed;transform:none!important}
+.alias-panel .note{line-height:1.6}
+.alias-form{gap:10px}
+.alias-form select,.alias-form input{width:100%;min-width:0}
+.alias-list ul{gap:7px!important;margin:12px 0 0!important;padding:0!important;list-style:none!important}
+.alias-list li{gap:8px;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--surface2);color:var(--fg);font-size:10px}
+.alias-list li button{border:0;border-radius:5px;background:transparent;color:var(--mut);font-size:10px}
+.alias-list li button:hover{color:var(--er)}
+
+/* Summary metric cards */
+.cards{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:4px 0 14px}
+.c{
+  position:relative;min-width:0;min-height:116px;padding:13px 14px 12px;overflow:hidden;
+  border:1px solid var(--bd);border-left:2px solid var(--metric-tone,var(--ac));border-radius:12px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--metric-tone,var(--ac)) 8%,var(--card)),var(--card));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 6px 18px rgba(0,0,0,.16);
+  transition:transform .16s,border-color .16s;
+}
+.c:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--metric-tone,var(--ac)) 34%,var(--bd))}
+.c b{font:600 clamp(21px,2vw,25px)/1.15 "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--fg)}
+.c span{color:var(--mut);font-size:9px;font-weight:700;letter-spacing:.055em;text-transform:uppercase}
+#sum .metric-card{min-height:124px}
+#sum .metric-value{font-size:clamp(24px,2vw,31px)}
+
+/* Metadata */
+#auditMeta{overflow-wrap:anywhere;padding:12px 14px;background:var(--surface2);color:var(--mut);font:10px/1.65 "JetBrains Mono",ui-monospace,monospace}
+
+/* Provider navigation and analytical tabs */
+.sw{gap:7px;margin:14px 0 9px;padding:3px 0}
+.sw button,.tabs button{
+  min-height:36px;padding:7px 12px;border:1px solid var(--bd);border-radius:9px;
+  background:var(--card);color:var(--mut);font-size:11px;font-weight:650;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 1px 2px rgba(0,0,0,.15);
+}
+.sw button:hover,.tabs button:hover{border-color:var(--border2);color:var(--fg);background:var(--surface2)}
+.sw button.on{border-color:var(--ac);background:var(--accent-soft,rgba(124,113,255,.15));color:var(--ac);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 0 0 2px rgba(124,113,255,.08)}
+.sw button.off{opacity:.42}
+.tabs{gap:6px;margin:0 0 10px;padding-bottom:2px}
+.tabs button{min-height:34px;padding:6px 11px}
+.tabs button.on{border-color:var(--elev);background:var(--elev);color:var(--fg);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 3px rgba(0,0,0,.2)}
+#info{min-height:18px;margin:7px 0 9px;color:var(--mut);font-size:11px}
+
+/* Table and search / export toolbar */
+#tableSearch{width:min(300px,100%);font-size:11px}
+#tableSearch::placeholder,input::placeholder{color:color-mix(in srgb,var(--mut) 75%,transparent)}
+.row[style*="margin-bottom"]{gap:8px}
+.row[style*="margin-bottom"] label{font-size:11px;font-weight:650}
+.row[style*="margin-bottom"] button{min-height:39px;padding:7px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--card);color:var(--mut);font-size:10px;font-weight:650}
+.row[style*="margin-bottom"] button:hover{border-color:var(--ac);color:var(--ac)}
+.wrap{overflow:auto;max-width:100%;border:1px solid var(--bd);border-radius:12px;background:var(--card);box-shadow:0 5px 18px rgba(0,0,0,.12);overscroll-behavior-x:contain}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:11px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--bd)}
+th{z-index:2;background:var(--surface2);color:var(--mut);font-size:9px;font-weight:700;letter-spacing:.045em;text-transform:uppercase}
+th:hover{color:var(--ac)}
+tbody tr{transition:background .13s}
+tbody tr:hover{background:color-mix(in srgb,var(--ac) 6%,transparent)}
+tbody tr:last-child td{border-bottom:0}
+.ERROR{color:var(--er);font-weight:650}.WARNING{color:var(--wa);font-weight:650}.INFO{color:var(--mut)}
+#pagination{justify-content:center;gap:7px;margin-top:10px}
+#pagination span{color:var(--mut);font-size:10px}
+#pagination button{min-height:34px;padding:5px 10px;font-size:10px}
+
+/* Pair explorer drawer */
+dialog.mdl{width:min(560px,100vw);height:92dvh;max-height:92dvh;color:var(--fg)}
+dialog.mdl::backdrop{background:rgba(10,10,14,.62);backdrop-filter:blur(8px)}
+.mdl-b{border:1px solid var(--bd);border-right:0;border-radius:18px 0 0 18px;background:linear-gradient(150deg,var(--surface2),var(--card) 32%);box-shadow:-18px 12px 55px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.045)}
+.mdl-h{padding:18px 20px 15px;border-color:var(--bd);background:transparent}
+.mdl-h h2{font-size:22px;letter-spacing:-.04em}
+.mdl-close{width:40px;height:40px;border-radius:11px}
+.mdl-scroll{padding:17px 20px 24px}
+.pair-controls{gap:9px}
+.pair-controls label{gap:6px;color:var(--mut);font-size:10px;font-weight:700}
+.pair-controls select{height:43px;min-height:43px;border:1px solid var(--border2);border-radius:9px;background:var(--card);font-size:11px}
+.pair-controls #msw{width:40px;height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--surface2);color:var(--mut)}
+.pair-controls #msw:hover{border-color:var(--ac);color:var(--ac)}
+.pair-description{margin:13px 0;color:var(--mut);font-size:10px;line-height:1.65}
+#minfo{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--surface2);font-size:10px}
+.pg{gap:11px;margin-top:11px}
+.pc{padding:13px;border:1px solid var(--bd);border-radius:12px;background:var(--surface2);box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 3px 12px rgba(0,0,0,.13)}
+.pc h3{font-size:13px;letter-spacing:-.015em}
+.pc h4{margin:13px 0 6px;color:var(--mut);font-size:10px;font-weight:700;letter-spacing:.065em;text-transform:uppercase}
+.pc .wrap{max-height:230px;border-radius:9px;box-shadow:none}
+.pc table{font-size:10px}
+.pc th{position:static}
+.pc th,.pc td{padding:7px 8px}
+.mdl-footer{padding:12px 20px 18px;border-color:var(--bd);background:transparent}
+.mdl-cta{width:auto;min-width:150px;height:42px;padding:0 22px;border:1px solid var(--ac);border-radius:10px;background:var(--ac);color:#fff;font-size:11px;font-weight:700;box-shadow:0 5px 14px rgba(124,113,255,.2)}
+.mdl-cta:hover{transform:translateY(-1px);background:#7165f2;color:#fff}
+
+/* Light theme surface tuning */
+:root[data-theme="light"] .brand-mark{border-color:rgba(0,0,0,.1);box-shadow:0 2px 12px rgba(177,144,232,.18),inset 0 1px rgba(255,255,255,.72)}
+:root[data-theme="light"] .box,:root[data-theme="light"] .up,:root[data-theme="light"] .c,:root[data-theme="light"] .status,:root[data-theme="light"] .status-tag,:root[data-theme="light"] .icon-btn,:root[data-theme="light"] .audit-controls button,:root[data-theme="light"] .sw button,:root[data-theme="light"] .tabs button{box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 1px 2px rgba(30,30,60,.06),var(--shadow)}
+:root[data-theme="light"] .mdl-b{background:linear-gradient(150deg,#fff,#f7f7fa 40%);box-shadow:-18px 12px 55px rgba(30,30,60,.16),inset 0 1px 0 rgba(255,255,255,.9)}
+:root[data-theme="light"] .pc,:root[data-theme="light"] .up,:root[data-theme="light"] .audit-controls{background:#f7f7f9}
+
+@media(max-width:900px){main{padding-inline:20px}.cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+@media(max-width:767px){
+  main{padding:20px 15px 36px}.head{align-items:flex-start}.brand{gap:10px}.brand-mark{width:36px;height:36px}
+  .head h1{font-size:24px}.subtitle{font-size:12px}.head-actions{gap:7px}.head-actions .status{display:none}
+  .box{padding:14px}.section-head{align-items:flex-start}.ups{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .audit-controls{align-items:stretch}.audit-controls label{flex:1 1 140px}.audit-controls button{flex:1 1 170px}
+  .alias-form{grid-template-columns:1fr 1fr}.alias-form button{grid-column:1/-1}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  .ups{grid-template-columns:minmax(0,1fr)}
+  .head-actions .icon-btn{width:38px;height:38px}
+  .section-head h2{font-size:15px}.status-tag{font-size:8px}
+  .audit-controls{padding:10px;gap:8px}.audit-controls label{flex-basis:calc(50% - 5px)}
+  .audit-controls input[type=number]{width:100%}.audit-controls button{flex-basis:100%}
+  .alias-form{grid-template-columns:1fr}.alias-form button{grid-column:auto}
+  .c{min-height:105px;padding:10px}.c b{font-size:20px}.c span{font-size:9px}
+  #sum .metric-card{min-height:108px;padding:11px;gap:10px}#sum .metric-value{font-size:24px}
+  .sw{overflow-x:auto;flex-wrap:nowrap;padding:2px 0 6px}.sw button{white-space:nowrap;flex:none}
+  .row[style*="margin-bottom"]{align-items:stretch}.row[style*="margin-bottom"] label{width:100%}
+  #tableSearch{width:100%}.mdl-h h2{font-size:20px}.mdl-scroll{padding:14px 13px 20px}
+  .pair-controls{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:5px}
+  .pair-controls #msw{width:36px;height:38px}.pair-controls select{padding-inline:7px;font-size:10px}
+  .pc{padding:10px}.pc th,.pc td{padding:6px 7px}
+}
+@media(max-width:360px){
+  main{padding-inline:11px}.head h1{font-size:20px}.brand-mark{width:32px;height:32px}
+  .version{font-size:9px;margin-left:4px;padding:2px 5px}.subtitle{font-size:10px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.c b{font-size:18px}
+  .pair-controls{grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);gap:4px}.pair-controls #msw{width:32px}
+}
+@media(prefers-contrast:more){:root{--bd:#595961;--border2:#74747e;--mut:#c4c4cc}:root[data-theme="light"]{--bd:#b8b8c2;--border2:#9494a0;--mut:#555560}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.pair-filter{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:12px 0;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}.pair-filter label{display:flex;flex-direction:column;gap:5px;color:var(--mut);font-size:10px;font-weight:700}.pair-filter select{min-width:150px}.pair-filter .note{flex:1 1 100%;margin:0;font-size:10px}.pc.unified{border-color:color-mix(in srgb,var(--ac) 55%,var(--bd));background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 7%,var(--surface2)),var(--surface2))}.pc.unified .wrap{max-height:none}.pc .matrix td{min-width:74px;text-align:center;font-variant-numeric:tabular-nums}.pc .matrix th:first-child{text-align:left}.match-panel{border-color:color-mix(in srgb,var(--ok) 45%,var(--bd));background:linear-gradient(145deg,color-mix(in srgb,var(--ok) 6%,var(--surface2)),var(--surface2))}.match-panel td{text-align:left}.match-panel .match-value{font-variant-numeric:tabular-nums}.pair-actions{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.pair-actions button{padding:6px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--card);font-size:10px}.pair-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px;margin:9px 0}.pair-meta span{padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--card);font-size:10px;color:var(--mut)}.pair-meta b{display:block;color:var(--fg);font:600 15px "JetBrains Mono",monospace}@media(max-width:560px){.pair-filter select{width:100%;min-width:0}.pair-filter label{flex:1 1 100%}}
+
+@media(max-width:560px){
+  /* Pair Explorer: mobile-first reading order for the two high-density analysis panels. */
+  #mdl .mdl-scroll{padding:12px 11px 20px}
+  #pg{gap:10px;margin-top:9px}
+  #pg>.pc{padding:12px;border-radius:12px}
+  #pg>.pc h3{font-size:15px;line-height:1.35;margin-bottom:8px}
+  #pg>.pc h4{margin:13px 0 7px;font-size:11px}
+  #pg>.match-panel{padding:13px;border-left:3px solid var(--ok)}
+  .desktop-equal,.desktop-comparison{display:none!important}
+  .mobile-equal,.mobile-comparison{display:grid;gap:8px}
+  .equal-card,.mobile-stat-card{min-width:0;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+  .equal-card h4,.mobile-stat-card h4{margin:0 0 8px!important;color:var(--fg)!important;font-size:12px!important;font-weight:700;letter-spacing:0;text-transform:none;line-height:1.35}
+  .equal-providers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .equal-provider{min-width:0;padding:7px 5px;border:1px solid var(--bd);border-radius:8px;background:var(--surface2);text-align:center}
+  .equal-provider span,.mobile-provider-stat>span{display:block;color:var(--mut);font-size:9px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+  .equal-provider b{display:block;margin:4px 0 2px;font:600 14px/1.2 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+  .equal-provider small{display:block;color:var(--mut);font-size:9px;line-height:1.25;overflow-wrap:anywhere}
+  .mobile-more-stats{display:block}
+  .mobile-more-equal{margin-top:8px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+  .mobile-more-equal summary{min-height:44px;padding:12px 10px;color:var(--ac);font-size:11px;font-weight:700;cursor:pointer}
+  .mobile-more-equal[open] summary{border-bottom:1px solid var(--bd)}
+  .mobile-more-equal>.mobile-equal{padding:8px}
+  .mobile-more-stats{margin-top:8px;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
+  .mobile-more-stats summary{min-height:44px;padding:12px 10px;color:var(--ac);font-size:11px;font-weight:700;cursor:pointer}
+  .mobile-more-stats[open] summary{border-bottom:1px solid var(--bd)}
+  .mobile-more-stats>.mobile-comparison{padding:8px}
+  .mobile-provider-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .mobile-provider-stat{min-width:0;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--surface2)}
+  .mobile-provider-stat>span{margin-bottom:5px;font-size:10px}
+  .mobile-provider-stat>small.denom{display:block;margin-top:2px;font-size:9px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+  .mobile-provider-stat>[title]{display:block;font:600 14px/1.2 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+  #pg>.unified>.pair-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+  #pg>.unified>.pair-meta span{min-width:0;padding:7px;font-size:9px;line-height:1.3;overflow-wrap:anywhere}
+  #pg>.unified>.pair-meta b{font-size:14px}
+  #pg>.unified>.note{font-size:10px;line-height:1.5}
+  #pg>.unified>.pg{grid-template-columns:minmax(0,1fr);gap:8px}
+  #pg>.unified .matrix{min-width:0;table-layout:fixed}
+  #pg>.unified .matrix th,#pg>.unified .matrix td{padding:6px 4px;white-space:normal;font-size:9px;overflow-wrap:anywhere}
+  #pg>.unified .matrix th:first-child{width:31%;}
+  #pg>.unified .matrix td{min-width:0;width:23%;}
+  #pg>.unified .matrix td small{font-size:8px}
+  #pg>.unified>.wrap{max-height:300px;overflow:auto}
+  #pg>.unified .pair-actions{display:grid;grid-template-columns:1fr;gap:6px}
+  #pg>.unified .pair-actions button{min-height:42px;width:100%;text-align:left;padding:9px 11px;font-size:11px}
+  #pg>.unified ul{padding-left:18px;font-size:10px;line-height:1.45}
+}
+@media(min-width:561px){.mobile-equal,.mobile-comparison,.mobile-more-stats{display:none}}
+</style><style>
+:root{
+ --bg:#050505;--fg:#f4f4f6;--mut:#c3ceb5;--card:rgba(8,9,12,.82);--bd:rgba(255,255,255,.13);
+ --border2:rgba(255,255,255,.22);--surface2:rgba(9,10,13,.78);--elev:#191a1b;
+ --ac:#bef264;--er:#fb7185;--wa:#fb923c;--ok:#6ee7b7;--accent-soft:rgba(190,242,100,.13);
+ --shadow:0 12px 36px rgba(0,0,0,.34);--radius-lg:17px;color-scheme:dark
+}
+:root[data-theme="light"]{
+ --bg:#10120e;--fg:#f4f4f6;--mut:#d2d8c6;--card:rgba(245,248,238,.9);--bd:rgba(255,255,255,.34);
+ --border2:rgba(255,255,255,.42);--surface2:rgba(248,250,242,.9);--elev:#e7eedc;
+ --ac:#517919;--er:#bd354d;--wa:#97520d;--ok:#14754e;--accent-soft:rgba(110,150,50,.16);color-scheme:light
+}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+body{position:relative;isolation:isolate;min-height:100dvh;background:#050505!important;color:var(--fg);overflow-x:hidden}
+.stadium-backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#050505}
+.stadium-backdrop>img{width:100%;height:100%;object-fit:cover;object-position:52% 62%;filter:saturate(1.25) contrast(1.12) brightness(.68);transform:scale(1.04)}
+.stadium-wash,.stadium-vignette,.stadium-grid{position:absolute;inset:0}
+.stadium-wash{background:linear-gradient(180deg,rgba(25,10,35,.58),rgba(168,28,48,.22) 32%,rgba(8,20,48,.68) 65%,rgba(5,5,5,.96))}
+.stadium-vignette{background:radial-gradient(circle at 50% 42%,rgba(5,5,5,.18),rgba(5,5,5,.7) 68%,rgba(5,5,5,.96))}
+.stadium-grid{opacity:.34;background-image:linear-gradient(to right,rgba(190,242,100,.08) 1px,transparent 1px),linear-gradient(to bottom,rgba(190,242,100,.08) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(circle at 50% 48%,#000 22%,transparent 84%)}
+.site-nav{position:fixed;z-index:40;inset:0 0 auto;height:66px;display:flex;align-items:center;justify-content:center;padding:0 clamp(14px,3vw,38px);border-bottom:1px solid rgba(255,255,255,.12);background:rgba(5,5,5,.72);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.site-nav-inner{width:min(1440px,100%);display:flex;align-items:center;justify-content:space-between;gap:18px}
+.site-brand{display:flex;align-items:center;gap:10px;color:#f4f4f6;text-decoration:none;white-space:nowrap}
+.site-brand-mark{width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(190,242,100,.35);border-radius:12px;background:rgba(190,242,100,.1);color:#bef264;box-shadow:0 0 24px rgba(190,242,100,.13)}
+.site-brand-word{font-size:17px;font-weight:650;letter-spacing:-.04em}.site-brand-word span{color:#bef264}
+.site-badge{padding:4px 8px;border:1px solid rgba(255,255,255,.12);border-radius:7px;background:rgba(255,255,255,.05);color:#c3ceb5;font:9px "JetBrains Mono",monospace;letter-spacing:.07em}
+.site-links{display:flex;align-items:center;gap:5px;padding:4px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(5,5,5,.72)}
+.site-links a{padding:7px 11px;border-radius:8px;color:rgba(244,244,246,.78);font-size:11px;text-decoration:none;transition:color .16s,background .16s}
+.site-links a:hover,.site-links a:focus-visible{color:#bef264;background:rgba(190,242,100,.1)}
+.site-nav-status{display:flex;align-items:center;gap:8px;color:#c3ceb5;font:9px "JetBrains Mono",monospace;letter-spacing:.04em;white-space:nowrap}
+.site-nav-status i{width:7px;height:7px;border-radius:50%;background:#bef264;box-shadow:0 0 9px rgba(190,242,100,.65)}
+main{position:relative;z-index:1;max-width:1440px;padding:90px clamp(15px,3vw,40px) 48px!important}
+#home-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:clamp(24px,4vw,56px);align-items:center;margin:0 0 28px;padding:26px 0 30px}
+.hero-copy{min-width:0}.hero-kicker{display:inline-flex;align-items:center;gap:9px;margin:0 0 16px;padding:7px 10px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(5,5,5,.68);color:#c3ceb5;font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;backdrop-filter:blur(12px)}
+.hero-kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:#bef264;box-shadow:0 0 12px rgba(190,242,100,.7)}
+.hero-title{max-width:720px;margin:0;color:#f4f4f6;font-size:clamp(36px,5vw,64px);font-weight:550;line-height:1.03;letter-spacing:-.055em;text-shadow:0 4px 28px rgba(0,0,0,.75)}
+.hero-title em{color:#bef264;font-style:normal;text-shadow:0 0 25px rgba(190,242,100,.28)}
+.hero-description{max-width:62ch;margin:17px 0 0;color:rgba(244,244,246,.86);font-size:14px;line-height:1.75;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.hero-cta{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 17px;border:1px solid #bef264;border-radius:11px;background:#bef264;color:#10120b;text-decoration:none;font-size:11px;font-weight:750;box-shadow:0 0 28px -7px rgba(190,242,100,.5);transition:transform .16s,filter .16s}.hero-cta:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.hero-secondary{min-height:44px;display:inline-flex;align-items:center;padding:0 15px;border:1px solid rgba(255,255,255,.18);border-radius:11px;background:rgba(5,5,5,.55);color:#f4f4f6;text-decoration:none;font-size:11px;backdrop-filter:blur(12px)}
+.hero-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:24px;padding-top:17px;border-top:1px solid rgba(255,255,255,.16)}
+.hero-metric{min-width:0;padding:11px 12px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(5,5,5,.58);backdrop-filter:blur(12px)}
+.hero-metric span{display:block;color:#c3ceb5;font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.hero-metric b{display:block;margin-top:4px;color:#f4f4f6;font:600 14px "JetBrains Mono",monospace}
+.hero-visual{padding:1px;border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(190,242,100,.35),rgba(255,255,255,.08));box-shadow:0 26px 70px rgba(0,0,0,.58),0 0 55px -20px rgba(190,242,100,.26)}
+.hero-visual-inner{position:relative;min-height:290px;overflow:hidden;border:1px solid rgba(255,255,255,.09);border-radius:19px;background:rgba(5,5,5,.78)}
+.hero-visual-inner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.3) contrast(1.1) brightness(.78);opacity:.82;transition:transform .7s}.hero-visual:hover .hero-visual-inner>img{transform:scale(1.035)}
+.hero-visual-inner::after{position:absolute;inset:0;content:"";background:linear-gradient(180deg,rgba(249,115,22,.12),rgba(5,5,5,.08) 38%,rgba(5,5,5,.88))}
+.pitch-overlay{position:absolute;z-index:1;inset:0;width:100%;height:100%;opacity:.82}.visual-top,.visual-bottom{position:absolute;z-index:2;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.visual-top{top:14px}.visual-bottom{bottom:14px;align-items:end}.visual-chip{padding:7px 9px;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:rgba(5,5,5,.72);color:#f4f4f6;font:9px "JetBrains Mono",monospace;backdrop-filter:blur(14px)}.visual-label{color:#c3ceb5;font-size:8px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}.visual-caption{margin-top:3px;color:#f4f4f6;font-size:15px;font-weight:650;letter-spacing:-.02em}
+.head{position:relative;z-index:2;align-items:center;padding:15px 16px;margin-bottom:18px;border:1px solid rgba(255,255,255,.14);border-radius:15px;background:rgba(7,8,10,.72);backdrop-filter:blur(20px);box-shadow:0 12px 36px rgba(0,0,0,.24)}
+.head .brand-mark{border:1px solid rgba(190,242,100,.34);border-radius:12px;background:rgba(190,242,100,.12);color:#bef264;box-shadow:0 0 22px rgba(190,242,100,.12);font-size:18px}
+.head .eyebrow{color:#c3ceb5}.head h1{color:#f4f4f6}.head .version{border-color:rgba(190,242,100,.24);background:rgba(190,242,100,.1);color:#bef264}.head .subtitle{color:rgba(244,244,246,.74)}
+.box{border-color:rgba(255,255,255,.13);background:linear-gradient(145deg,rgba(15,16,19,.84),rgba(6,7,9,.82));backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 18px 44px rgba(0,0,0,.32)}
+.up,.c,.wrap,.pc,.audit-controls,.dz,.pair-filter,.equal-card,.mobile-stat-card,.equal-provider,.pair-meta span{backdrop-filter:blur(15px)}
+.up{background:rgba(16,17,20,.8)}.up.ok{border-color:rgba(110,231,183,.4)}.audit-controls,.pc,.pair-filter{background:rgba(8,9,12,.78)}.dz{background:rgba(255,255,255,.035)}
+.c{background:linear-gradient(145deg,color-mix(in srgb,var(--metric-tone,var(--ac)) 10%,rgba(8,9,12,.88)),rgba(8,9,12,.86))}
+.wrap{background:rgba(8,9,12,.85)}th{background:rgba(17,18,20,.96)}
+.sw button,.tabs button,.audit-controls button,.alias-form button,#pagination button,.row[style*="margin-bottom"] button{background:rgba(10,11,14,.88);color:var(--fg)}
+.sw button.on,.hero-cta,.mdl-cta{color:#11150a}.sw button.on{background:#bef264;border-color:#bef264}.tabs button.on{background:rgba(190,242,100,.18);border-color:rgba(190,242,100,.36);color:#bef264}
+button.p,.alias-form button.p{background:#bef264;border-color:#bef264;color:#10120b;box-shadow:0 5px 16px rgba(190,242,100,.18)}button.p:hover,.alias-form button.p:hover{background:#d0f58c;border-color:#d0f58c;color:#10120b}
+.site-noise{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:.022;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-theme="light"] .box,:root[data-theme="light"] .up,:root[data-theme="light"] .c,:root[data-theme="light"] .audit-controls,:root[data-theme="light"] .pc,:root[data-theme="light"] .wrap{color:#1d2418;background:rgba(248,250,242,.92);border-color:rgba(255,255,255,.52)}
+:root[data-theme="light"] .box h2,:root[data-theme="light"] .up h3,:root[data-theme="light"] .c b,:root[data-theme="light"] .pc h3,:root[data-theme="light"] td,:root[data-theme="light"] th{color:#1d2418}
+:root[data-theme="light"] .head,:root[data-theme="light"] .site-nav{background:rgba(8,9,7,.82)}
+@media(max-width:900px){#home-hero{grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:24px}.hero-visual-inner{min-height:260px}}
+@media(max-width:700px){.site-nav{height:60px}.site-badge,.site-nav-status{display:none}.site-links{gap:1px}.site-links a{padding:7px 8px;font-size:10px}main{padding-top:78px!important}#home-hero{grid-template-columns:1fr;padding-top:20px;gap:22px}.hero-title{font-size:clamp(38px,9vw,56px)}.hero-visual-inner{min-height:250px}.hero-metric{padding:9px}.hero-metric b{font-size:12px}}
+@media(max-width:480px){.site-nav{padding-inline:11px}.site-brand{gap:7px}.site-brand-mark{width:32px;height:32px}.site-brand-word{font-size:15px}.site-links a{padding:7px 6px;font-size:9px}main{padding-inline:12px!important}.hero-kicker{font-size:8px}.hero-title{font-size:clamp(36px,10vw,48px)}.hero-description{font-size:12px}.hero-actions{display:grid;grid-template-columns:1fr}.hero-cta,.hero-secondary{width:100%}.hero-metrics{gap:6px}.hero-metric{padding:8px 7px}.hero-metric span{font-size:7px;letter-spacing:.06em}.hero-metric b{font-size:10px}.hero-visual-inner{min-height:220px}.head{padding:12px}.head .brand{gap:8px}.head .brand-mark{width:34px;height:34px}.head h1{font-size:20px}.head .subtitle{font-size:10px}}
+@media(max-width:560px){
+ .site-links a{min-height:44px;display:flex;align-items:center;justify-content:center}
+ .audit-controls button,.alias-form button,#pagination button,.sw button,.tabs button,.pair-actions button,.pair-controls select,.pair-filter select,.mdl-close,.mdl-cta{min-height:44px}
+ .pair-controls #msw{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-visual-inner>img{transition:none}.hero-cta{transition:none}}
+</style></head><body>
+<div class="stadium-backdrop" aria-hidden="true">
+ <img src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=2400&amp;q=85" alt="" fetchpriority="high">
+ <div class="stadium-wash"></div><div class="stadium-vignette"></div><div class="stadium-grid"></div>
+</div>
+<header class="site-nav"><div class="site-nav-inner">
+ <a class="site-brand" href="#home-hero" aria-label="WINMIX Audit Dashboard főoldal">
+  <span class="site-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"></circle><path d="m12 7 3 2.2-1.1 3.6h-3.8L9 9.2 12 7Zm-3 5.8-3.4 2.4m7.3-2.4 3.5 2.5M9 9.2 6.5 7m9.1 2.2L18 7"></path></svg></span>
+  <span class="site-brand-word">Win<span>Mix</span></span><span class="site-badge">AUDIT 2.0</span>
+ </a>
+ <nav class="site-links" aria-label="Fő navigáció"><a href="#home-hero">Áttekintés</a><a href="#importHeading">Adatok</a><a href="#sum">Eredmények</a><a href="#tabs">Explorer</a></nav>
+ <span class="site-nav-status"><i aria-hidden="true"></i> HISTORICAL · READ ONLY</span>
+</div></header>
+<div class="site-noise" aria-hidden="true"></div>
+<main>
+<section id="home-hero" aria-labelledby="hero-title">
+ <div class="hero-copy">
+  <p class="hero-kicker">WINMIX · STADIUM AUDIT CONTROL</p>
+  <h2 id="hero-title" class="hero-title">Mérkőzésadatok.<br><em>Átlátható audit.</em></h2>
+  <p class="hero-description">Három szolgáltató történeti adatainak ellenőrzése, egységes összehasonlítása és csapatpárok elemzése — egy helyen. Leíró statisztika, előrejelzés és fogadási tipp nélkül.</p>
+  <div class="hero-actions"><a class="hero-cta" href="#importHeading">Adatok betöltése <span aria-hidden="true">↘</span></a><a class="hero-secondary" href="#sum">Ugrás az eredményekhez</a></div>
+  <div class="hero-metrics" aria-label="A dashboard fő funkciói">
+   <div class="hero-metric"><span>Adatforrás</span><b>03 PROVIDER</b></div><div class="hero-metric"><span>Elemzés</span><b>08 AUDIT NÉZET</b></div><div class="hero-metric"><span>Üzemmód</span><b>READ ONLY</b></div>
+  </div>
+ </div>
+ <div class="hero-visual"><div class="hero-visual-inner">
+  <img src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&amp;fit=crop&amp;w=1600&amp;q=85" alt="Esti futballstadion panorámája">
+  <svg class="pitch-overlay" viewBox="0 0 400 220" aria-hidden="true"><polygon points="110,95 295,88 355,155 65,172" fill="rgba(190,242,100,.05)" stroke="#bef264" stroke-width="1.2" stroke-dasharray="4 3"/><line x1="202" y1="91" x2="212" y2="163" stroke="#bef264" stroke-opacity=".7"/><ellipse cx="207" cy="127" rx="28" ry="14" fill="none" stroke="#bef264"/><path d="m145 138 62-11 68-15 37 24" fill="none" stroke="#f97316" stroke-width="1.5"/><circle cx="145" cy="138" r="4" fill="#f97316"/><circle cx="207" cy="127" r="4" fill="#bef264"/><circle cx="275" cy="112" r="4" fill="#bef264"/><circle cx="312" cy="136" r="4" fill="#fff"/></svg>
+  <div class="visual-top"><span class="visual-chip">WINMIX · HISTORICAL AUDIT</span><span class="visual-chip">01 / 02</span></div>
+  <div class="visual-bottom"><div><span class="visual-label">Három szolgáltató</span><div class="visual-caption">Ellenőrzött összehasonlítás</div></div><span class="visual-chip">CSV + JSON</span></div>
+ </div></div>
+</section>
+<header class="head">
+<div class="brand"><div class="brand-mark" aria-hidden="true">W</div><div><p class="eyebrow">WINMIX · HISTORICAL AUDIT ENGINE</p><h1>Audit dashboard <span class="version">v2.0</span></h1><p class="subtitle">Ellenőrizhető, leíró mérkőzéstörténet három szolgáltató adatai alapján. Előrejelzés és fogadási tipp nélkül.</p></div></div>
+<div class="head-actions"><span class="status"><i class="status-dot" aria-hidden="true"></i>HELYI · READ ONLY</span><button class="icon-btn theme-btn" id="theme" type="button" aria-label="Téma váltása" title="Téma váltása"><span aria-hidden="true">◐</span></button></div>
+</header>
+<section class="box import-panel" aria-labelledby="importHeading">
+<div class="section-head"><div><p class="eyebrow">ADATFORRÁSOK</p><h2 id="importHeading">Történeti adatok betöltése</h2></div><span class="status-tag">CSV · JSON</span></div>
+<div id="ups" class="ups"></div>
+<div class="audit-controls">
+<label>Szezon / szolgáltató <input type="number" id="es" value="10" min="1"></label>
+<label>Meccs / bajnokság <input type="number" id="em" value="240" min="1"></label>
+<button class="p" id="run">Audit futtatása – mind együtt</button>
+<button id="exportProviderJson" type="button" disabled title="Mindhárom szolgáltató adatainak betöltése szükséges">Export JSON fájl</button><button id="chooseProviderJson" type="button">JSON betöltése (GitHub)</button><button id="browseProviderJson" type="button">Saját JSON tallózása</button><input id="providerJsonFile" type="file" accept=".json,application/json" hidden>
+<button id="openPair">Párosítás-kereső</button>
+</div>
+<details class="import-help"><summary>Fájlformátum és feldolgozási részletek</summary><p class="note">A „Export JSON fájl” egyetlen csomagban menti el mindhárom szolgáltató CSV/JSON forrásrekordjait, szolgáltatónként és fájlonként elkülönítve. A „JSON betöltése (GitHub)” gomb a beállított WINMIX JSON-csomagot tölti be. Saját csomag a „Saját JSON tallózása” gombbal választható ki. Más formátumú vagy hiányos csomag nem írja felül a jelenlegi adatokat.</p><p class="note">Szolgáltatónként akár 10 fájl (fájlonként 1 bajnokság, 240 meccs) egyszerre tallózható vagy behúzható; a fájlok név szerint (1, 2 … 10) szezonokká rendeződnek, az újabb feltöltés hozzáadódik, azonos nevű fájl felülírja a régit. A szezonszámot mindig a fájlok sorrendje adja, a fájlban lévő season_index oszlopot a program figyelmen kívül hagyja. CSV (vagy JSON). Oszlopok: date, home_team, away_team, ht_home_score, ht_away_score, home_score, away_score. A match_no opcionális: ha hiányzik, a meccsszám a fájlon belüli sorrend. A „date” a kör időpontja, az azonos időpontú sorok egy kört alkotnak. A „Mind együtt” nézet az összes betöltött szolgáltató összes fájlját egyetlen adathalmazként elemzi; a szezonok folyamatosan számozódnak. A szolgáltatók csapatkészletét az audit összeveti.</p></details>
+</section>
+<section class="box alias-panel" aria-labelledby="aliasHeading">
+<div class="section-head"><div><p class="eyebrow">CSAPATIDENTITÁS</p><h2 id="aliasHeading">Csapataliasok kezelése</h2></div><span class="status-tag">KANONIKUS NEVEK</span></div>
+<p class="note">Rendeld egy névhez a különböző szolgáltatóknál használt csapatneveket. A forrásadatok változatlanok maradnak.</p>
+<div class="row alias-form"><label class="field">Forrásnév<select id="aliasSource" aria-label="Átnevezendő csapatnév"></select></label><label class="field">Kanonikus név<input id="aliasTarget" type="text" placeholder="pl. FC Example" autocomplete="off"></label><button class="p" id="aliasSave" type="button">Alias mentése</button></div>
+<div id="aliasList" class="alias-list note" aria-live="polite"></div>
+</section>
+<div id="sum" class="cards"></div>
+<div class="box" id="auditMeta" aria-live="polite">Audit metadata: import data and run an audit.</div>
+<div id="prov" class="sw"></div>
+<div id="tabs" class="tabs"></div>
+<div id="info" class="note"></div>
+<div class="row" style="margin-bottom:6px"><label for="tableSearch">Táblázat keresése</label><input id="tableSearch" type="search" placeholder="Szűrés az aktuális nézetben" autocomplete="off"><button id="csv" style="display:none">CSV export</button><button id="json" style="display:none">Audit JSON export</button></div>
+<div class="wrap"><table id="t"></table></div><div class="row" id="pagination" aria-label="Táblázat lapozása"></div>
+</main>
+<dialog id="mdl" class="mdl" aria-labelledby="mdlT" aria-describedby="pairDescription"><div class="mdl-b">
+<header class="mdl-h"><h2 id="mdlT">Párosításkereső</h2><button id="mdlX" class="mdl-close" type="button" aria-label="Párosításkereső bezárása" title="Bezárás"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
+<div class="mdl-scroll" role="region" aria-label="Párosítási eredmények és szűrők" tabindex="0"><div class="pair-controls">
+<label for="mh">Hazai csapat <select id="mh"></select></label>
+<button id="msw" type="button" aria-label="Hazai és vendég felcserélése" title="Hazai és vendég csere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15l-3-3m3 3-3 3M20 17H5l3 3m-3-3 3-3"/></svg></button>
+<label for="ma">Vendég csapat <select id="ma"></select></label>
+</div>
+<p class="note pair-description" id="pairDescription">Szolgáltatónként külön panelen látható a kiválasztott irányított párosítás mérkőzéstörténete és leíró statisztikája. A hibás, kizárt meccsek nem szerepelnek; előrejelzés nem készül.</p>
+<div id="minfo" class="note" role="status" aria-live="polite"></div>
+<div class="pair-filter" aria-label="Közös történeti szűrők">
+<label>Szezon<select id="pairSeason"><option value="all">Minden szezon</option></select></label>
+<label>Időszak<select id="pairLast"><option value="0">Minden elérhető meccs</option><option value="5">Utolsó 5</option><option value="10">Utolsó 10</option><option value="20">Utolsó 20</option></select></label>
+<span class="note" id="pairFilterNote">Az „utolsó N” meccs dátum szerint rendezett; dátum nélkül a szezon/meccsszám sorrend használatos.</span>
+</div>
+<div id="pg" class="pg"></div></div>
+<footer class="mdl-footer"><button id="mdlDone" class="mdl-cta" type="button">Bezárás</button></footer>
+</div></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const TABS=[["val","Validáció"],["lg","Liga"],["tm","Csapatok"],["pr","Irányított párok"],["hf","HT/FT"],["ds","Eloszlások"],["an","Anomáliák"]];
+let D={tm:{raw:[],files:[],file:"",n:0},tp:{raw:[],files:[],file:"",n:0},sp:{raw:[],files:[],file:"",n:0}},R={},cur="tm",tab="val",view={cols:[],rows:[],name:"",sort:null},TEAM_ALIASES={};
+const pct=(a,b)=>b?100*a/b:null,avg=(a,b)=>b?a/b:null,f2=v=>v==null?"":(Math.round(v*100)/100).toFixed(2),f3=v=>v==null?"":(Math.round(v*1000)/1000).toFixed(3);
+let AUDIT=null;const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+async function fingerprint(value){if(!globalThis.crypto?.subtle)return "Web Crypto nem érhető el ezen a helyi böngésző-kontextuson";const bytes=new TextEncoder().encode(JSON.stringify(canonical(value)));const hash=await crypto.subtle.digest("SHA-256",bytes);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const oc=(h,a)=>h>a?"H":h<a?"A":"D";
+
+function parseCSV(t){
+ t=String(t).replace(/^\uFEFF/,"");const first=t.split(/\r\n|\n|\r/)[0]||"";
+ const sep=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";
+ const rows=[];let row=[],cell="",quoted=false,line=1,startLine=1;
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(quoted){if(ch==='"'){if(t[i+1]==='"'){cell+='"';i++}else quoted=false}else{cell+=ch;if(ch==="\n")line++}}
+  else if(ch==='"'){if(cell.length)throw Error(`CSV hiba a ${line}. sorban: idézőjel váratlan helyen.`);quoted=true;startLine=line}
+  else if(ch===sep){row.push(cell);cell=""}
+  else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;row.push(cell);if(row.some(x=>x!==""))rows.push({cells:row,line:startLine});row=[];cell="";line++;startLine=line}
+  else cell+=ch;
+ }
+ if(quoted)throw Error(`CSV hiba a ${startLine}. sortól: lezáratlan idézőjel.`);
+ if(cell!==""||row.length){row.push(cell);if(row.some(x=>x!==""))rows.push({cells:row,line:startLine})}
+ if(!rows.length)throw Error("A CSV fájl üres.");
+ const normalizeHeader=s=>String(s).trim().toLowerCase().replace(/^\uFEFF/,"").replace(/[\s-]+/g,"_");
+ const headers=rows.shift().cells.map(normalizeHeader);
+ if(headers.some(x=>!x))throw Error("A CSV fejléc üres oszlopnevet tartalmaz.");
+ if(new Set(headers).size!==headers.length)throw Error("A CSV fejlécben ismétlődő oszlopnév van.");
+ return rows.map(({cells,line:source_line})=>{if(cells.length!==headers.length)throw Error(`CSV hiba a ${source_line}. sorban: ${cells.length} mező, várt ${headers.length}.`);return Object.fromEntries(headers.map((k,i)=>[k,cells[i]]))})
+}
+
+const fieldKey=s=>String(s).trim().toLowerCase().replace(/[\s-]+/g,"_");
+const pick=(o,ks)=>{for(const k of ks){if(o[k]!==undefined&&o[k]!==null&&o[k]!=="")return o[k];const found=Object.keys(o).find(key=>fieldKey(key)===fieldKey(k));if(found&&o[found]!==undefined&&o[found]!==null&&o[found]!=="")return o[found]}return null};
+const num=v=>v==null?null:(typeof v==="number"?v:(v.toString().trim()===""?null:Number(v)));
+const tn=v=>v==null?null:(String(v).trim()||null);
+const teamKey=s=>String(s??"").normalize("NFC").trim().replace(/\s+/g," ").toLocaleLowerCase("hu");
+const canonicalTeam=s=>{const name=tn(s),alias=name&&TEAM_ALIASES[teamKey(name)];return alias?.target??name};
+function norm(rows){return rows.map((o,i)=>{const hRaw=tn(pick(o,["home_team","home_name_snapshot","home"])),aRaw=tn(pick(o,["away_team","away_name_snapshot","away"]));return {i:i+1,id:pick(o,["id","match_id"])||("#"+(i+1)),
+ s:num(o.__canonical_season??pick(o,["season_index","season"]))??1,t:pick(o,["date","time","kickoff"]),sn:pick(o,["season_name","season"]),no:num(pick(o,["match_no","row_index"]))??(i+1),
+ h:canonicalTeam(hRaw),a:canonicalTeam(aRaw),hRaw,aRaw,
+ hid:tn(pick(o,["home_team_id"])),aid:tn(pick(o,["away_team_id"])),source_provider:tn(o.source_provider),source_file:tn(o.source_file),source_row:num(o.source_row)??(i+1),
+ hth:num(pick(o,["ht_home_score","ht_home"])),hta:num(pick(o,["ht_away_score","ht_away"])),
+ fth:num(pick(o,["home_score","ft_home"])),fta:num(pick(o,["away_score","ft_away"]))}})}
+
+function validate(M,es,em){const F=[],bad=new Set(),perS=new Map(),numberGroups=new Map(),fixtureSeen=new Set();
+ const add=(severity,check,m,detail)=>F.push({severity,check,provider:m?.source_provider??"",source_file:m?.source_file??"",source_row:m?.source_row??"",match:m?.id??"",season:m?.s??"",match_no:m?.no??"",detail});
+ for(const m of M){let err=false;const sc=[m.hth,m.hta,m.fth,m.fta];
+  if(!m.h||!m.a||!Number.isInteger(m.s)||m.s<1){add("ERROR","MISSING_FIELD",m,"Hiányzó csapatnév vagy érvénytelen kanonikus szezon");err=true}
+  if(!Number.isInteger(m.no)||m.no<1){add("ERROR","INVALID_MATCH_NO",m,"A meccsszámnak pozitív egész számnak kell lennie");err=true}
+  if(sc.some(x=>x==null)){add("ERROR","MISSING_SCORE",m,"Hiányzó HT vagy FT eredmény");err=true}
+  else if(sc.some(x=>!Number.isInteger(x)||x<0)){add("ERROR","INVALID_SCORE",m,"A pontszám nemnegatív egész kell legyen");err=true}
+  else if(m.hth>m.fth||m.hta>m.fta){add("ERROR","HT_GT_FT",m,`HT ${m.hth}-${m.hta} nagyobb, mint FT ${m.fth}-${m.fta}`);err=true}
+  if(sc.every(x=>Number.isInteger(x)&&x>=0)&&m.hth>0&&m.hta>0&&!(m.fth>0&&m.fta>0)){add("ERROR","HT_FT_INCONSISTENCY",m,"HT BTTS igen, de FT BTTS nem; ez matematikailag lehetetlen");err=true}
+  if(m.h&&m.h===m.a){add("ERROR","SELF_PLAY",m,"A csapat önmaga ellen játszik");err=true}
+  const key=m.s+"|"+m.no;if(Number.isInteger(m.s)&&Number.isInteger(m.no)){if(!numberGroups.has(key))numberGroups.set(key,[]);numberGroups.get(key).push(m)}
+  if(m.h&&m.a){const fx=m.s+"|"+m.h+"|"+m.a;if(fixtureSeen.has(fx))add("WARNING","DUP_DIRECTED_FIXTURE",m,"Ugyanaz az irányított párosítás többször szerepel a szezonban");fixtureSeen.add(fx)}
+  perS.set(m.s,(perS.get(m.s)||0)+1);if(err)bad.add(m.i)}
+ for(const [key,group] of numberGroups)if(group.length>1)for(const m of group){add("ERROR","DUP_SEASON_MATCH_NO",m,"Ismétlődő (szezon, meccsszám); a duplikált csoport minden rekordja kizárva");bad.add(m.i)}
+ if(perS.size!==es)add("WARNING","SEASON_COUNT",null,`Szezonok száma ${perS.size}, elvárt ${es}`);
+ for(const [s,n] of perS)if(n!==em)add("WARNING","MATCHES_PER_SEASON",null,`Szezon ${s}: ${n} meccs, elvárt ${em}`);
+ if(M.length!==es*em)add("WARNING","TOTAL_MATCHES",null,`Összes meccs ${M.length}, elvárt ${es*em}`);
+ const rounds=new Map();for(const m of M){if(!m.t)continue;const key=m.s+"|"+String(m.t).trim();if(!rounds.has(key))rounds.set(key,[]);rounds.get(key).push(m)}
+ for(const [round,grp] of rounds){const seen=new Set();for(const m of grp)for(const x of [m.h,m.a]){if(x&&seen.has(x))add("WARNING","ROUND_TEAM_REPEAT",m,x+" kétszer szerepel ugyanabban a körben ("+round.split("|").slice(1).join("|")+")");seen.add(x)}}
+ const ok=M.filter(m=>!bad.has(m.i)),excluded=M.filter(m=>bad.has(m.i));return{F,ok,excluded,bad:bad.size,seasons:perS.size}}
+
+function longRows(ok){const L=[];for(const m of ok){
+ L.push({t:m.h,role:"Hazai",gf:m.fth,ga:m.fta,hf:m.hth,ha:m.hta});
+ L.push({t:m.a,role:"Vendég",gf:m.fta,ga:m.fth,hf:m.hta,ha:m.hth})}return L}
+
+function profiles(L){const g={};for(const r of L)for(const role of [r.role,"Összes"]){const k=r.t+"|"+role;
+ const o=g[k]||(g[k]={Csapat:r.t,Szerep:role,n:0,w:0,d:0,l:0,gf:0,ga:0,o15:0,o25:0,o35:0,bt:0,cs:0});
+ o.n++;o.gf+=r.gf;o.ga+=r.ga;const tot=r.gf+r.ga;
+ if(r.gf>r.ga)o.w++;else if(r.gf<r.ga)o.l++;else o.d++;
+ if(tot>=2)o.o15++;if(tot>=3)o.o25++;if(tot>=4)o.o35++;if(r.gf>0&&r.ga>0)o.bt++;if(r.ga===0)o.cs++}
+ return Object.values(g).map(o=>({Csapat:o.Csapat,Szerep:o.Szerep,Meccs:o.n,Gy:o.w,D:o.d,V:o.l,"Gy %":pct(o.w,o.n),"Szerzett átl.":avg(o.gf,o.n),"Kapott átl.":avg(o.ga,o.n),"Összgól átl.":avg(o.gf+o.ga,o.n),"Over1.5 %":pct(o.o15,o.n),"Over2.5 %":pct(o.o25,o.n),"Over3.5 %":pct(o.o35,o.n),"BTTS %":pct(o.bt,o.n),"Kapott gól nélkül %":pct(o.cs,o.n)}))
+ .sort((a,b)=>a.Csapat.localeCompare(b.Csapat)||a.Szerep.localeCompare(b.Szerep))}
+
+const lab=n=>n<=4?"nagyon alacsony":n<=9?"alacsony":n<=19?"korlátozott":n<=49?"közepes":n<=99?"bővebb":"nagyobb";
+function pairs(ok){const g={};for(const m of ok){const k=m.h+"|"+m.a;const o=g[k]||(g[k]={Hazai:m.h,Vendég:m.a,n:0,H:0,D:0,A:0,tot:0,bt:0});
+ o.n++;o[oc(m.fth,m.fta)]++;o.tot+=m.fth+m.fta;if(m.fth>0&&m.fta>0)o.bt++}
+ return Object.values(g).map(o=>({Hazai:o.Hazai,Vendég:o.Vendég,Találkozó:o.n,"Hazai gy.":o.H,Döntetlen:o.D,"Vendég gy.":o.A,"Hazai gy. %":pct(o.H,o.n),"Összgól átl.":avg(o.tot,o.n),"BTTS %":pct(o.bt,o.n),Mintaméret:lab(o.n)}))}
+
+function htft(ok){const C={H:0,D:1,A:2},N=["H","D","A"],mx=[[0,0,0],[0,0,0],[0,0,0]];
+ for(const m of ok)mx[C[oc(m.hth,m.hta)]][C[oc(m.fth,m.fta)]]++;
+ const rows=[];for(const i of N.keys())for(const j of N.keys()){const den=mx[i].reduce((a,b)=>a+b,0);
+  rows.push({"HT":N[i],"FT":N[j],Darab:mx[i][j],"Nevező (HT sor)":den,"Sorarány %":pct(mx[i][j],den)})}
+ const hb=ok.filter(m=>m.hth>0&&m.hta>0),hbf=hb.filter(m=>m.fth>0&&m.fta>0).length;
+ rows.push({HT:"HT BTTS",FT:"FT BTTS",Darab:hbf,"Nevező (HT sor)":hb.length,"Sorarány %":pct(hbf,hb.length)});return rows}
+
+function dists(ok){const sl={},tg={};for(const m of ok){const s=m.fth+"-"+m.fta;sl[s]=(sl[s]||0)+1;const t=m.fth+m.fta;tg[t]=(tg[t]||0)+1}
+ const n=ok.length,rows=[];
+ for(const [k,v] of Object.entries(sl).sort((a,b)=>b[1]-a[1]))rows.push({Típus:"FT eredmény",Érték:k,Darab:v,Nevező:n,"%":pct(v,n)});
+ for(const [k,v] of Object.entries(tg).sort((a,b)=>a[0]-b[0]))rows.push({Típus:"Összgól",Érték:k,Darab:v,Nevező:n,"%":pct(v,n)});return rows}
+
+function league(ok){const n=ok.length;let h=0,d=0,a=0,g=0,bt=0,o25=0,hg=0,ag=0;
+ for(const m of ok){const o=oc(m.fth,m.fta);o=="H"?h++:o=="D"?d++:a++;g+=m.fth+m.fta;hg+=m.fth;ag+=m.fta;if(m.fth>0&&m.fta>0)bt++;if(m.fth+m.fta>=3)o25++}
+ const S=[["Elemzett meccsek",n,""],["Hazai győzelem %",pct(h,n),`${h}/${n}`],["Döntetlen %",pct(d,n),`${d}/${n}`],["Vendég győzelem %",pct(a,n),`${a}/${n}`],
+ ["Összgól átlag",avg(g,n),`${g}/${n}`],["Hazai gól átlag",avg(hg,n),`${hg}/${n}`],["Vendég gól átlag",avg(ag,n),`${ag}/${n}`],["BTTS %",pct(bt,n),`${bt}/${n}`],["Over 2.5 %",pct(o25,n),`${o25}/${n}`]]
+ const rows=S.map(([Mutató,Érték,Számláló_nevező])=>({Mutató,Érték,"Számláló/nevező":Számláló_nevező}));
+ const bs={};for(const m of ok){const o=bs[m.s]||(bs[m.s]={n:0,g:0,bt:0,h:0});o.n++;o.g+=m.fth+m.fta;if(m.fth>0&&m.fta>0)o.bt++;if(m.fth>m.fta)o.h++}
+ for(const [s,o] of Object.entries(bs).sort((a,b)=>a[0]-b[0]))rows.push({Mutató:"Szezon "+s,Érték:avg(o.g,o.n),"Számláló/nevező":`összgól átl.; BTTS ${f2(pct(o.bt,o.n))}%; hazai gy. ${f2(pct(o.h,o.n))}%; ${o.n} meccs`});
+ return rows}
+
+function anomalies(prof,pr){const out=[];
+ for(const role of ["Hazai","Vendég"]){const P=prof.filter(p=>p.Szerep===role);if(P.length<3)continue;
+  for(const [col,lbl] of [["Összgól átl.","összgól átlag"],["BTTS %","BTTS %"],["Szerzett átl.","szerzett gól átlag"]]){
+   const v=P.map(p=>p[col]),mu=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-mu)**2,0)/(v.length-1));
+   if(!sd)continue;for(const p of P){const z=(p[col]-mu)/sd;if(Math.abs(z)>=2)out.push({Csoport:`${p.Csapat} (${role})`,Mutató:lbl,Megfigyelt:p[col],Referencia:mu,"z-érték":z,Szabály:"|z| ≥ 2 a csapatok között, azonos szerepben"})}}}
+ for(const p of pr){if(p.Találkozó<5)continue;
+  for(const [col,lbl,hi,lo] of [["Hazai gy. %","hazai győzelem %",85,null],["BTTS %","BTTS %",90,10]]){
+   if(p[col]>=hi||(lo!=null&&p[col]<=lo))out.push({Csoport:`${p.Hazai} – ${p.Vendég}`,Mutató:lbl,Megfigyelt:p[col],Referencia:"",["z-érték"]:"",Szabály:`≥ 5 találkozó és érték ${p[col]>=hi?"≥ "+hi:"≤ "+lo} %`})}}
+ return out}
+
+const PAGE_SIZE=100;let page=0;
+function setView(name,rows,cols){view={name,rows,cols:cols||(rows[0]?Object.keys(rows[0]):[]),sort:null};page=0;$("#tableSearch").value="";drawTable()}
+function drawTable(){const t=$("#t"),{cols,rows}=view;let rs=rows.slice();
+ const query=$("#tableSearch").value.trim().toLocaleLowerCase("hu");if(query)rs=rs.filter(row=>cols.some(col=>String(row[col]??"").toLocaleLowerCase("hu").includes(query)));
+ if(view.sort){const[c,d]=view.sort;rs.sort((a,b)=>{const x=a[c],y=b[c];return(typeof x==="number"&&typeof y==="number"?x-y:String(x??"").localeCompare(String(y??""),"hu",{numeric:true}))*d})}
+ const pages=Math.max(1,Math.ceil(rs.length/PAGE_SIZE));page=Math.min(page,pages-1);const shown=rs.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE);
+ t.innerHTML="<thead><tr>"+cols.map(c=>`<th data-c="${esc(c)}">${esc(c)}${view.sort&&view.sort[0]===c?(view.sort[1]>0?" ▲":" ▼"):""}</th>`).join("")+"</tr></thead><tbody>"+
+  (shown.map(r=>"<tr>"+cols.map(c=>{let v=r[c];const cl=(c==="severity")?` class="${v}"`:"";if(typeof v==="number")v=Number.isInteger(v)&&!/%|átl|z-/.test(c)?v:f2(v);return`<td${cl}>${esc(v??"")}</td>`}).join("")+"</tr>").join("")||`<tr><td colspan="${cols.length||1}">Nincs megjeleníthető adat.</td></tr>`)+"</tbody>";
+ t.querySelectorAll("th").forEach(th=>th.onclick=()=>{const c=th.dataset.c;view.sort=view.sort&&view.sort[0]===c?[c,-view.sort[1]]:[c,1];drawTable()});
+ $("#info").textContent=`${rs.length}${query?` / ${rows.length}`:""} sor · ${page+1}/${pages}. oldal · CSV export a szűrt sorokat tartalmazza.`;
+ $("#csv").style.display=rows.length?"":"none";const nav=$("#pagination");nav.innerHTML=pages>1?`<button data-page="-1" ${page===0?"disabled":""}>Előző</button><span aria-live="polite">${page+1} / ${pages}</span><button data-page="1" ${page===pages-1?"disabled":""}>Következő</button>`:"";nav.querySelectorAll("button").forEach(b=>b.onclick=()=>{page+=Number(b.dataset.page);drawTable()})}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+const PROV=[["tm","Tippmix"],["tp","Tippmixpro"],["sp","Spassino"]],PN={...Object.fromEntries(PROV),all:"Együtt"},CT=[["cl","Liga összevetés"],["ct","Csapatok összevetés"]];
+const loadedKs=()=>PROV.filter(([k])=>R[k]);
+
+function drawCards(){$("#ups").innerHTML=PROV.map(([k,n])=>{const d=D[k],on=d.raw.length>0;
+ return`<div class="up${on?" ok":""}" data-k="${k}"><h3>${n}</h3><label class="dz"><input type="file" accept=".csv,.json,.txt" multiple><b>${on?esc(d.file):"Húzd ide a CSV-t"}</b><span>${on?d.raw.length+" sor · "+d.n+" szezon":"vagy kattints a tallózáshoz · akár 10 CSV egyszerre (10 bajnokság × 240 meccs)"}</span></label>${d.files.map(f=>`<div class="file-row"><span>${esc(f.name)} · ${f.rows.length} rekord</span><button type="button" data-file-remove="${esc(f.name)}" aria-label="${esc(f.name)} eltávolítása">Eltávolítás</button></div>`).join("")}<div class="row"><button data-a="clr"${on?"":" disabled"}>Összes törlése</button></div></div>`}).join("");$("#exportProviderJson").disabled=!PROV.every(([k])=>D[k].files.length>0)}
+
+function drawProv(){$("#prov").innerHTML=PROV.concat([["all","Mind együtt"],["cmp","Összehasonlítás"]]).map(([k,n])=>`<button data-k="${k}" class="${k===cur?"on":""}${k!=="cmp"&&!R[k]?" off":""}">${n}</button>`).join("")}
+
+function drawSum(){let c=[];
+ if(cur==="cmp")c=loadedKs().map(([k,n])=>({label:n+" – elemzett",value:R[k].V.ok.length+"/"+R[k].M.length,tone:"accent",detail:"ÉRVÉNYES / ÖSSZES REKORD"}));
+ else if(R[cur]){const r=R[cur],cnt=s=>r.V.F.filter(f=>f.severity===s).length;
+  c=[{label:"Beolvasott meccs",value:r.M.length,tone:"neutral",detail:"IMPORTÁLT REKORD"},{label:"Szezon",value:r.V.seasons,tone:"neutral",detail:"FELDOLGOZOTT SZEZON"},{label:"Csapat",value:r.teams,tone:"accent",detail:"EGYEDI CSAPAT"},{label:"Elemzett meccs",value:r.V.ok.length,tone:"positive",detail:"ÉRVÉNYES REKORD"},{label:"Kizárt (hibás)",value:r.V.bad,tone:r.V.bad?"danger":"neutral",detail:"KIZÁRT REKORD"},{label:"ERROR",value:cnt("ERROR"),tone:cnt("ERROR")?"danger":"positive",detail:"VALIDÁCIÓS HIBA"},{label:"WARNING",value:cnt("WARNING"),tone:cnt("WARNING")?"warning":"positive",detail:"FIGYELMEZTETÉS"},{label:"Anomália-jelzés",value:r.an.length,tone:r.an.length?"warning":"positive",detail:"ELLENŐRIZENDŐ JELZÉS"}]}
+ $("#sum").innerHTML=c.map(({label,value,tone,detail})=>`<article class="c metric-card tone-${tone}" aria-label="${esc(label)}: ${esc(value)}"><div class="metric-top"><span class="metric-label">${esc(label)}</span><i class="metric-indicator" aria-hidden="true"></i></div><strong class="metric-value mono">${esc(value)}</strong><span class="metric-detail">${esc(detail)}</span></article>`).join("")}
+
+function cmpLeague(){const ks=loadedKs(),base=R[ks[0][0]].lg.filter(r=>!/^Szezon/.test(r["Mutató"]));
+ return base.map(b=>{const row={"Mutató":b["Mutató"]},vals=[];
+  for(const [k,n] of ks){const f=R[k].lg.find(r=>r["Mutató"]===b["Mutató"]),v=f?f["Érték"]:null;row[n]=v;if(typeof v==="number")vals.push(v)}
+  row["Max–min"]=vals.length>1?Math.max(...vals)-Math.min(...vals):null;return row})}
+
+function cmpTeams(){const ks=loadedKs(),T=new Set();ks.forEach(([k])=>R[k].prof.forEach(p=>T.add(p.Csapat)));
+ return[...T].sort((a,b)=>a.localeCompare(b)).map(t=>{const row={Csapat:t};
+  for(const [k,n] of ks){const p=R[k].prof.find(x=>x.Csapat===t&&x.Szerep==="Összes");
+   row[n+" Gy %"]=p?p["Gy %"]:null;row[n+" Összgól átl."]=p?p["Összgól átl."]:null;row[n+" BTTS %"]=p?p["BTTS %"]:null}
+  return row})}
+
+function drawTabs(){const T=cur==="cmp"?CT:TABS;
+ $("#tabs").innerHTML=T.map(([k,l])=>`<button data-k="${k}" class="${k===tab?"on":""}">${l}</button>`).join("");
+ $("#tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.k;drawTabs();show()})}
+
+function show(){const r=R[cur];
+ if(cur==="cmp"){if(!loadedKs().length){setView("",[],[]);return}
+  const m={cl:["Összevetés_liga",cmpLeague],ct:["Összevetés_csapatok",cmpTeams]}[tab];setView(m[0],m[1]());return}
+ if(!r){setView("",[],[]);$("#info").textContent=cur==="all"?"Az együttes audithoz legalább egy szolgáltatónál legyen betöltött fájl.":"Ehhez a szolgáltatóhoz még nincs betöltött fájl.";return}
+ const m={val:["Validáció",r.V.F],lg:["Liga",r.lg],tm:["Csapatok",r.prof],pr:["Párok",r.pr],hf:["HT_FT",r.hf],ds:["Eloszlások",r.ds],an:["Anomáliák",r.an]}[tab];
+ setView(PN[cur]+"_"+m[0],m[1]);if(tab==="val"&&!r.V.F.length)$("#info").textContent="Nincs validációs találat: minden ellenőrzés rendben."}
+
+function drawAliases(){const observed=[];for(const [k] of PROV)for(const o of D[k].raw)for(const field of [["home_team","home_name_snapshot","home"],["away_team","away_name_snapshot","away"]]){const name=tn(pick(o,field));if(name&&!observed.some(x=>teamKey(x)===teamKey(name)))observed.push(name)}
+ const select=$("#aliasSource"),keep=select.value;select.innerHTML='<option value="">– válassz csapatot –</option>'+observed.sort((a,b)=>a.localeCompare(b,"hu")).map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join("");if(observed.includes(keep))select.value=keep;
+ const aliases=Object.values(TEAM_ALIASES);$("#aliasList").innerHTML=aliases.length?'<ul style="margin:8px 0;padding-left:20px">'+aliases.map(a=>`<li>${esc(a.source)} → <strong>${esc(a.target)}</strong> <button type="button" data-alias-remove="${esc(teamKey(a.source))}" aria-label="${esc(a.source)} alias törlése">Törlés</button></li>`).join("")+'</ul>':'Még nincs beállított alias.'}
+function draw(){drawCards();drawProv();drawTabs();drawSum();drawAliases();show()}
+
+const pack=(M,V)=>{const prof=profiles(longRows(V.ok)),pr=pairs(V.ok);return{M,V,excluded:V.excluded,prof,pr,lg:league(V.ok),hf:htft(V.ok),ds:dists(V.ok),an:anomalies(prof,pr),teams:new Set(M.flatMap(m=>[m.h,m.a]).filter(Boolean)).size}};
+function runAll(focus){const ks=PROV.filter(([k])=>D[k].raw.length),S={};
+ const es=Number($("#es").value),em=Number($("#em").value);
+ if(!Number.isInteger(es)||es<1||!Number.isInteger(em)||em<1){$("#info").textContent="A várt szezon- és mérkőzésszámnak pozitív egész számnak kell lennie. Az előző audit eredménye nem módosult.";return}
+ R={};if(ks.length){
+  for(const [k] of ks){const M=norm(D[k].raw);S[k]={M,V:validate(M,es,em)}}
+  const sets=Object.fromEntries(ks.map(([k])=>[k,new Set(S[k].M.flatMap(m=>[m.h,m.a]).filter(Boolean))])),all=new Set(ks.flatMap(([k])=>[...sets[k]]));
+  if(ks.length>1)for(const [k,n] of ks){const miss=[...all].filter(t=>!sets[k].has(t));
+   if(miss.length)S[k].V.F.push({severity:"WARNING",check:"TEAM_SET_MISMATCH",match:"",season:"",match_no:"",detail:`${n}: a többi szolgáltatóhoz képest hiányzó csapat(ok): ${miss.join(", ")}`})}
+  for(const [k] of ks)R[k]=pack(S[k].M,S[k].V);
+  // Az összesített szezon kizárólag a szolgáltató- és fájlsorrendből származik.
+  {let offset=0;const raw=[];
+   for(const [k,n] of ks){D[k].files.forEach((file,fileIndex)=>{const globalSeason=offset+fileIndex+1;
+    file.rows.forEach((o,rowIndex)=>raw.push({...o,__canonical_season:globalSeason,id:n+" · "+(pick(o,["id","match_id"])??(file.name+"#"+(rowIndex+1))),source_provider:k,source_file:file.name,source_row:rowIndex+1,match_no:pick(o,["match_no","row_index"])??(rowIndex+1)}))});offset+=D[k].files.length}
+   const M=norm(raw);R.all=pack(M,validate(M,es*ks.length,em))}
+  if(focus&&R[focus]){cur=focus;tab="val"}else if(cur!=="cmp"&&!R[cur]){cur=ks[0][0];tab="val"}}
+ draw();if(!ks.length){$("#info").textContent="Tölts fel legalább egy szolgáltatói CSV-t.";AUDIT=null;$("#auditMeta").textContent="Audit metadata: import data and run an audit.";return}
+ const imported=ks.flatMap(([k,n])=>D[k].files.map((f,i)=>({provider_id:k,provider:n,file:f.name,records:f.rows.length,season_id:i+1,source_records:canonical(f.rows)})));
+ const allMatches=ks.reduce((a,[k])=>a+R[k].M.length,0),valid=ks.reduce((a,[k])=>a+R[k].V.ok.length,0),excluded=ks.reduce((a,[k])=>a+R[k].V.bad,0),warnings=ks.reduce((a,[k])=>a+R[k].V.F.filter(x=>x.severity==="WARNING").length,0);
+ const auditId="WINMIX-AUDIT-"+new Date().toISOString().replace(/[-:.TZ]/g,"").slice(0,14);
+ AUDIT={audit_id:auditId,audit_version:"2.0.0",schema_version:"1.0.0",created_at:new Date().toISOString(),providers:ks.map(([k])=>k),imported_files:imported.map(({source_records,...f})=>f),dataset_hash:null,configuration:{expectedSeasons:es,expectedMatchesPerSeason:em,teamAliases:Object.values(TEAM_ALIASES).sort((a,b)=>teamKey(a.source).localeCompare(teamKey(b.source)))},totals:{imported:allMatches,valid,excluded,warnings},validation_version:"1.0.0",analytics_version:"1.0.0"};
+ $("#auditMeta").textContent=`${AUDIT.audit_id} · ${AUDIT.totals.valid} érvényes / ${AUDIT.totals.excluded} kizárt · SHA-256 számítása…`;
+ fingerprint(imported.map(({source_records,...f})=>({...f,records:source_records}))).then(hash=>{if(!AUDIT||AUDIT.audit_id!==auditId)return;AUDIT.dataset_hash=hash;$("#auditMeta").textContent=`${auditId} · ${valid} érvényes / ${excluded} kizárt · SHA-256: ${hash}`}).catch(()=>{});
+ $("#json").style.display=""}
+
+const uploadQueues={tm:Promise.resolve(),tp:Promise.resolve(),sp:Promise.resolve()};
+function loadFiles(k,list){uploadQueues[k]=uploadQueues[k].then(()=>processFiles(k,list)).catch(err=>{$("#info").textContent="Nem sikerült beolvasni a fájlt: "+err.message});return uploadQueues[k]}
+async function processFiles(k,list){try{const fs=(D[k].files||[]).slice();
+ for(const f of list){if(f.size>20*1024*1024)throw Error(`${f.name}: a maximális fájlméret 20 MB.`);const t=await f.text();let rows;
+  if(/\.json$/i.test(f.name)||/^\s*[\[{]/.test(t)){const j=JSON.parse(t);rows=Array.isArray(j)?j:j&&Array.isArray(j.matches)?j.matches:null;if(!rows)throw Error(`${f.name}: JSON-tömb vagy {matches: []} objektum szükséges.`);if(rows.some(r=>!r||typeof r!=="object"||Array.isArray(r)))throw Error(`${f.name}: minden meccsrekordnak objektumnak kell lennie.`)}else rows=parseCSV(t);
+  if(rows.length>100000)throw Error(`${f.name}: a fájl túllépi a 100 000 rekordos korlátot.`);
+  const e={name:f.name,rows},x=fs.findIndex(y=>y.name===f.name);if(x>=0)fs[x]=e;else fs.push(e)}
+ fs.sort((a,b)=>a.name.localeCompare(b.name,"hu",{numeric:true}));if(fs.length>10)throw Error("Szolgáltatónként legfeljebb 10 fájl tölthető be.");
+ D[k]={files:fs,raw:fs.flatMap((f,i)=>f.rows.map((o,j)=>({...o,source_file:f.name,source_provider:k,source_row:j+1,season_index:i+1,match_no:pick(o,["match_no","row_index"])??(j+1)}))),n:fs.length,
+  file:fs.length+" fájl: "+(fs.length>1?fs[0].name+" … "+fs[fs.length-1].name:fs[0].name)};runAll(k)}
+ catch(err){$("#info").textContent="Nem sikerült beolvasni a fájlt: "+err.message}}
+
+function makeProviderBundle(){return {format:"WINMIX_PROVIDER_MATCH_LIST",version:1,exported_at:new Date().toISOString(),providers:Object.fromEntries(PROV.map(([k,name])=>[k,{provider_id:k,provider_name:name,files:D[k].files.map(f=>({name:f.name,records:f.rows}))}]))}}
+const PROVIDER_BUNDLE_URL="https://raw.githubusercontent.com/Winmix713/mahurzr/refs/heads/main/winmix_all_providers_matches.json";
+function importProviderBundle(bundle){if(bundle?.format!=="WINMIX_PROVIDER_MATCH_LIST"||bundle.version!==1||!bundle.providers)throw Error("Nem támogatott WINMIX szolgáltatói JSON csomag.");const next={};for(const [k,name] of PROV){const pack=bundle.providers[k];if(!pack||pack.provider_id!==k||!Array.isArray(pack.files)||pack.files.length<1||pack.files.length>10)throw Error(`Hiányzó vagy hibás szolgáltatói adat: ${name}.`);const files=pack.files.map((f,i)=>{if(!f||typeof f.name!=="string"||!Array.isArray(f.records)||f.records.length>100000||f.records.some(r=>!r||typeof r==="object"&&Array.isArray(r)||typeof r!=="object"))throw Error(`${name}: hibás fájl vagy meccsrekord a csomagban (${i+1}. fájl).`);return{name:f.name,rows:f.records}}).sort((a,b)=>a.name.localeCompare(b.name,"hu",{numeric:true}));const raw=files.flatMap((f,i)=>f.rows.map((o,j)=>({...o,source_file:f.name,source_provider:k,source_row:j+1,season_index:i+1,match_no:pick(o,["match_no","row_index"])??(j+1)})));next[k]={files,raw,n:files.length,file:files.length+" fájl: "+(files.length>1?files[0].name+" … "+files[files.length-1].name:files[0].name)}}D=next;runAll();return Object.fromEntries(PROV.map(([k,n])=>[n,D[k].raw.length]))}
+$("#exportProviderJson").onclick=()=>{if(!PROV.every(([k])=>D[k].files.length>0)){$("#info").textContent="A JSON exporthoz mindhárom szolgáltatóhoz tölts fel legalább egy fájlt.";return}downloadFile("winmix_all_providers_matches.json",JSON.stringify(makeProviderBundle(),null,2),"application/json;charset=utf-8")};
+$("#chooseProviderJson").onclick=async()=>{const b=$("#chooseProviderJson");if(b.disabled)return;b.disabled=true;const label=b.textContent;b.textContent="JSON betöltése…";$("#info").textContent="A GitHubon megadott mérkőzéscsomag betöltése folyamatban…";try{const response=await fetch(PROVIDER_BUNDLE_URL,{cache:"no-store"});if(!response.ok)throw Error(`A GitHub letöltés sikertelen (HTTP ${response.status}).`);const bundle=await response.json(),counts=importProviderBundle(bundle);$("#info").textContent="A GitHub JSON sikeresen betöltve. "+Object.entries(counts).map(([name,n])=>`${name}: ${n} mérkőzés`).join(" · ")}catch(err){$("#info").textContent="A GitHub JSON nem tölthető be; a korábban betöltött adatok változatlanok maradtak. "+(err.message||String(err))}finally{b.disabled=false;b.textContent=label}};
+$("#browseProviderJson").onclick=()=>$("#providerJsonFile").click();
+$("#providerJsonFile").addEventListener("change",async e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;try{if(file.size>50*1024*1024)throw Error("A JSON csomag legfeljebb 50 MB lehet.");const bundle=JSON.parse(await file.text()),counts=importProviderBundle(bundle);$("#info").textContent="A JSON csomag sikeresen visszaállítva. "+Object.entries(counts).map(([name,n])=>`${name}: ${n} mérkőzés`).join(" · ")}catch(err){$("#info").textContent="A JSON import sikertelen; a korábbi adatok változatlanok maradtak. "+err.message}});
+
+const ups=$("#ups");
+ups.addEventListener("change",e=>{const c=e.target.closest(".up"),f=e.target.files;if(c&&f&&f.length)loadFiles(c.dataset.k,[...f])});
+ups.addEventListener("dragover",e=>{const z=e.target.closest(".dz");if(z){e.preventDefault();z.classList.add("over")}});
+ups.addEventListener("dragleave",e=>{const z=e.target.closest(".dz");if(z)z.classList.remove("over")});
+ups.addEventListener("drop",e=>{const z=e.target.closest(".dz");if(!z)return;e.preventDefault();z.classList.remove("over");const f=[...e.dataTransfer.files];if(f.length)loadFiles(z.closest(".up").dataset.k,f)});
+ups.addEventListener("click",e=>{const remove=e.target.closest("button[data-file-remove]");if(remove){const card=remove.closest(".up"),k=card.dataset.k,name=remove.dataset.fileRemove,files=D[k].files.filter(f=>f.name!==name);
+ D[k]={files,raw:files.flatMap((f,i)=>f.rows.map((o,j)=>({...o,source_file:f.name,source_provider:k,source_row:j+1,season_index:i+1,match_no:pick(o,["match_no","row_index"])??(j+1)}))),n:files.length,file:files.length?files.length+" fájl: "+(files.length>1?files[0].name+" … "+files[files.length-1].name:files[0].name):""};runAll(k);return}
+ const b=e.target.closest("button[data-a]");if(!b)return;const k=b.closest(".up").dataset.k;D[k]={raw:[],files:[],file:"",n:0};runAll()});
+addEventListener("dragover",e=>e.preventDefault());addEventListener("drop",e=>e.preventDefault());
+$("#aliasSource").onchange=()=>{$("#aliasTarget").value=TEAM_ALIASES[teamKey($("#aliasSource").value)]?.target??$("#aliasSource").value};
+$("#aliasSave").onclick=()=>{const source=tn($("#aliasSource").value),target=tn($("#aliasTarget").value);if(!source||!target){$("#info").textContent="Válassz forrásnevet, és add meg a kanonikus csapatnevet.";return}if(teamKey(source)===teamKey(target))delete TEAM_ALIASES[teamKey(source)];else TEAM_ALIASES[teamKey(source)]={source,target};runAll()};
+$("#aliasList").onclick=e=>{const b=e.target.closest("[data-alias-remove]");if(b){delete TEAM_ALIASES[b.dataset.aliasRemove];runAll()}};
+$("#run").onclick=()=>runAll("all");
+$("#prov").onclick=e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.k;tab=cur==="cmp"?"cl":"val";drawProv();drawTabs();drawSum();show()};
+function downloadFile(name,content,type){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$("#csv").onclick=()=>{const{cols,rows,name}=view,query=$("#tableSearch").value.trim().toLocaleLowerCase("hu"),filtered=query?rows.filter(row=>cols.some(col=>String(row[col]??"").toLocaleLowerCase("hu").includes(query))):rows,q=value=>{let v=value==null?"":String(value);if(/^[=+@\-\t\r]/.test(v))v="'"+v;return /[",;\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const txt="\uFEFF"+[cols.map(q).join(",")].concat(filtered.map(r=>cols.map(c=>q(r[c])).join(","))).join("\r\n");downloadFile("winmix_"+(name||"export")+".csv",txt,"text/csv;charset=utf-8")};
+$("#tableSearch").addEventListener("input",()=>{page=0;drawTable()});
+$("#json").onclick=()=>{if(!AUDIT)return;const providers=Object.fromEntries(PROV.filter(([k])=>R[k]).map(([k,n])=>[k,{name:n,files:D[k].files.map(f=>({name:f.name,records:f.rows.length})),matches:R[k].M,findings:R[k].V.F,excluded:R[k].excluded,summaries:{league:R[k].lg,teams:R[k].prof,pairs:R[k].pr,htft:R[k].hf,distributions:R[k].ds,anomalies:R[k].an}}]));downloadFile("winmix_"+AUDIT.audit_id+".json",JSON.stringify({audit:AUDIT,providers},null,2),"application/json;charset=utf-8")};
+$("#theme").onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==="light"?"dark":"light"};
+
+/* ===== Párosítás-kereső modal ===== */
+const tkey=s=>String(s??"").normalize("NFC").trim().replace(/\s+/g," ").toLocaleLowerCase("hu");
+const PAIR_TEAMS=["1. FSV Mainz 05","Bayer 04 Leverkusen","Borussia Dortmund","Borussia M'gladbach","Eintracht Frankfurt","FC Augsburg","FC Bayern München","FC Schalke 04","Hamburger SV","Hannover 96","Hertha Berlin","SC Freiburg","SV Werder Bremen","TSG Hoffenheim","VfB Stuttgart","VfL Wolfsburg"];
+function mdlTeams(){const extra=new Map(PAIR_TEAMS.map(t=>[tkey(t),t]));
+ PROV.forEach(([k])=>R[k]&&R[k].V.ok.forEach(m=>{for(const t of [m.h,m.a])if(t&&!extra.has(tkey(t)))extra.set(tkey(t),t)}));
+ return [...extra.values()].sort((a,b)=>a.localeCompare(b,"hu"))}
+function fillSel(id,list){const keep=$(id).value;
+ $(id).innerHTML='<option value="">– válassz –</option>'+list.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");
+ if(list.includes(keep))$(id).value=keep}
+function pairStats(L){const n=L.length;let h=0,d=0,a=0,hg=0,ag=0,bt=0,o05=0,o15=0,o25=0,o35=0,u15=0,u25=0,u35=0,hcs=0,acs=0;
+ for(const m of L){const o=oc(m.fth,m.fta);o==="H"?h++:o==="D"?d++:a++;hg+=m.fth;ag+=m.fta;const t=m.fth+m.fta;
+  if(m.fth>0&&m.fta>0)bt++;if(t>=1)o05++;if(t>=2)o15++;if(t>=3)o25++;if(t>=4)o35++;if(t<2)u15++;if(t<3)u25++;if(t<4)u35++;if(m.fta===0)hcs++;if(m.fth===0)acs++}
+ return {n,metrics:[
+  ["Történeti meccsek",n,n], ["Hazai győzelem",h,n,"pct"],["Döntetlen",d,n,"pct"],["Vendég győzelem",a,n,"pct"],
+  ["BTTS igen",bt,n,"pct"],["BTTS nem",n-bt,n,"pct"],["Over 0.5",o05,n,"pct"],["Over 1.5",o15,n,"pct"],["Over 2.5",o25,n,"pct"],["Over 3.5",o35,n,"pct"],
+  ["Under 1.5",u15,n,"pct"],["Under 2.5",u25,n,"pct"],["Under 3.5",u35,n,"pct"],
+  ["Összgól átlag",hg+ag,n,"avg"],["Hazai gól átlag",hg,n,"avg"],["Vendég gól átlag",ag,n,"avg"],["Hazai kapott gól nélkül",hcs,n,"pct"],["Vendég kapott gól nélkül",acs,n,"pct"]]};}
+const SAMPLE=n=>n<1?"nincs minta":n<=4?"nagyon kis minta":n<=9?"korlátozott minta":n<=19?"közepes minta":n<=49?"nagyobb minta":"kiterjedt minta";
+function wilson(x,n){if(!n)return null;const z=1.96,p=x/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,r=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n)/d;return[Math.max(0,c-r)*100,Math.min(1,c+r)*100]}
+const outcome=(h,a)=>h>a?"H":h<a?"A":"D";
+function transition(L){const labels=["H","D","A"],names={H:"Hazai vezet",D:"Döntetlen",A:"Vendég vezet"},cols={H:"Hazai győzelem",D:"Döntetlen",A:"Vendég győzelem"},m=Object.fromEntries(labels.map(x=>[x,Object.fromEntries(labels.map(y=>[y,0]))]));for(const x of L)m[outcome(x.hth,x.hta)][outcome(x.fth,x.fta)]++;return `<div class="wrap"><table class="matrix"><thead><tr><th>HT → FT</th>${labels.map(x=>`<th>${cols[x]}</th>`).join("")}</tr></thead><tbody>${labels.map(x=>{const den=labels.reduce((v,y)=>v+m[x][y],0);return `<tr><th>${names[x]} <small>(${den})</small></th>${labels.map(y=>`<td title="${m[x][y]} / ${den} HT-sorban">${den?f2(100*m[x][y]/den)+"%":"—"}<br><small>${m[x][y]} / ${den}</small></td>`).join("")}</tr>`}).join("")}</tbody></table></div>`}
+function filteredPair(L){const season=$("#pairSeason").value,last=Number($("#pairLast").value);let out=L.slice();if(season!=="all")out=out.filter(m=>String(m.s)===season);out.sort((x,y)=>{const tx=Date.parse(x.t||""),ty=Date.parse(y.t||"");return Number.isFinite(tx)&&Number.isFinite(ty)?tx-ty||x.s-y.s||x.no-y.no:x.s-y.s||x.no-y.no});if(last)out=out.slice(-last);return out}
+function pairDedup(lists){const records=lists.flatMap(x=>x.L.map(m=>({...m,_provider:x.name,_providerId:x.id}))),groups=new Map(),unresolved=[];for(const m of records){const date=m.t&&String(m.t).trim();const season=String(m.sn||m.s);if(!date||!m.h||!m.a){unresolved.push(m);continue}const key=[season,tkey(m.h),tkey(m.a),date].join("|");if(!groups.has(key))groups.set(key,[]);groups.get(key).push(m)}
+ const unique=[],ambiguous=[];for(const g of groups.values()){const score=x=>[x.hth,x.hta,x.fth,x.fta].join("-");if(g.length>1&&new Set(g.map(score)).size===1){const first={...g[0],_providers:[...new Set(g.map(x=>x._provider))],_providerRecords:g};unique.push(first)}else if(g.length>1){ambiguous.push(...g);unique.push(...g.map(x=>({...x,_providers:[x._provider],_providerRecords:[x]})))}else unique.push({...g[0],_providers:[g[0]._provider],_providerRecords:[g[0]]})}
+ // Records lacking dependable identity are retained as pooled records, never advertised as deduplicated unique fixtures.
+ unique.push(...unresolved.map(x=>({...x,_providers:[x._provider],_providerRecords:[x]})));return{records,unique,unresolved,ambiguous,canDedup:records.length>0&&unresolved.length===0,duplicateRecords:records.length-unique.length+unresolved.length}}
+function metricCell(metric){if(metric[1]==null||!metric[2])return "—";const label=metric[3]==="pct"?f2(100*metric[1]/metric[2])+"%":metric[3]==="avg"?f2(metric[1]/metric[2]):String(metric[1]);const interval=metric[3]==="pct"?wilson(metric[1],metric[2]):null;return `<span title="Számláló ${metric[1]}, nevező ${metric[2]}${interval?`; Wilson 95% CI ${f2(interval[0])}–${f2(interval[1])}%`:""}">${label}</span><small class="denom">${metric[1]} / ${metric[2]}${metric[3]==="pct"?" meccs":" meccs"}</small>`}
+function matchingStatsPanel(list){const ready=PROV.every(([k])=>R[k]);if(!ready)return `<section class="pc match-panel"><h3>01 · Mindhárom szolgáltatónál egyező mutatók</h3><p class="note">Ez a blokk akkor számol egyezéseket, ha mindhárom szolgáltató adatai be vannak töltve.</p></section>`;const ps=PROV.map(([id,name])=>list.find(x=>x.id===id)||{id,name,L:[]}),stats=ps.map(x=>({name:x.name,L:x.L,metrics:pairStats(x.L).metrics}));const equal=[];for(let i=0;i<stats[0].metrics.length;i++){const ms=stats.map(x=>x.metrics[i]),den=ms.map(m=>m[2]??0);if(den.some(n=>n===0))continue;const values=ms.map(m=>m[3]==="pct"?m[1]/m[2]:m[3]==="avg"?m[1]/m[2]:m[1]);if(values.every(v=>Math.abs(v-values[0])<1e-12))equal.push({label:ms[0][0],values,details:ms.map((m,j)=>({provider:stats[j].name,num:m[1],den:m[2],type:m[3]}))})}
+ const states=["H","D","A"],stateNames={H:"Hazai vezet",D:"Félidei döntetlen",A:"Vendég vezet"},ftNames={H:"Hazai győzelem",D:"Döntetlen",A:"Vendég győzelem"};for(const ht of states){const cells=stats.map(x=>{const row={H:0,D:0,A:0};for(const m of x.L)if(outcome(m.hth,m.hta)===ht)row[outcome(m.fth,m.fta)]++;const den=Object.values(row).reduce((a,b)=>a+b,0);return{row,den}});if(cells.some(x=>!x.den))continue;for(const ft of states){const v=cells.map(x=>x.row[ft]/x.den);if(v.every(x=>Math.abs(x-v[0])<1e-12))equal.push({label:`HT → FT · ${stateNames[ht]} → ${ftNames[ft]}`,values:v,details:cells.map((x,j)=>({provider:stats[j].name,num:x.row[ft],den:x.den,type:"pct"}))})}}
+ const body=equal.map(x=>`<tr><th>${esc(x.label)}</th>${x.details.map(d=>`<td class="match-value">${d.type==="pct"?f2(100*d.num/d.den)+"%":d.num}<small class="denom">${d.num} / ${d.den} · ${esc(d.provider)}</small></td>`).join("")}</tr>`).join("");const mobileEqualCard=x=>`<article class="equal-card"><h4>${esc(x.label)}</h4><div class="equal-providers">${x.details.map(d=>`<div class="equal-provider"><span>${esc(d.provider)}</span><b>${d.type==="pct"?f2(100*d.num/d.den)+"%":d.type==="avg"?f2(d.num/d.den):d.num}</b><small>${d.num} / ${d.den} meccs</small></div>`).join("")}</div></article>`,primaryEqualNames=["Történeti meccsek","Hazai győzelem","Döntetlen","Vendég győzelem","BTTS igen"],primaryEqual=equal.filter(x=>primaryEqualNames.includes(x.label)),otherEqual=equal.filter(x=>!primaryEqualNames.includes(x.label)),mobileEqualCards=primaryEqual.map(mobileEqualCard).join("");return `<section class="pc match-panel"><h3>01 · Mindhárom szolgáltatónál egyező mutatók</h3><p class="note">Csak a mindhárom szolgáltatónál mérhető és teljes pontossággal egyező értékek jelennek meg. Minden értéknél látható a számláló és a nevező; a kerekítés nem számít egyezésnek.</p>${equal.length?`<div class="wrap desktop-equal"><table><thead><tr><th>Egyező mutató</th>${stats.map(x=>`<th>${esc(x.name)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div><div class="mobile-equal">${mobileEqualCards}${otherEqual.length?`<details class="mobile-more-equal"><summary>További ${otherEqual.length} egyező mutató megjelenítése</summary><div class="mobile-equal">${otherEqual.map(mobileEqualCard).join("")}</div></details>`:""}</div><p class="note">Egyező mutatók száma: ${equal.length}.</p>`:`<div class="note">A jelenlegi párosításnál és szűrésnél nincs olyan mutató, amely mindhárom szolgáltatónál azonos értékű, mérhető adattal rendelkezik.</div>`}</section>`}
+function unifiedPanel(list){const d=pairDedup(list),stats=list.map(x=>({name:x.name,...pairStats(x.L)})),combined=pairStats(d.unique),cols=[...stats,{name:"Kombinált",...combined}],rows=stats[0]?.metrics||pairStats([]).metrics;const header=`<thead><tr><th>Mutató</th>${cols.map(x=>`<th>${esc(x.name)}</th>`).join("")}</tr></thead>`;const body=rows.map((r,i)=>`<tr><th>${esc(r[0])}</th>${cols.map(x=>`<td>${metricCell(x.metrics[i])}</td>`).join("")}</tr>`).join("");const status=d.canDedup?`Deduplikáció: dátum + szezon + irányított csapatpár; azonos HT/FT ellenőrzéssel.`:`Korlátozás: ${d.unresolved.length} rekordnál nincs megbízható dátumazonosító, ${d.ambiguous.length} rekord kétértelmű vagy eredményben eltér. Ezeket nem olvasztjuk össze; a kombinált nézet pooled provider-record elemzésként értelmezendő.`;
+ const discrepancies=[];for(let i=1;i<stats.length;i++){const a=stats[0],b=stats[i];if(a.n!==b.n)discrepancies.push(`${a.name} ${a.n} meccs, ${b.name} ${b.n} meccs.`)}if(d.ambiguous.length)discrepancies.push(`${d.ambiguous.length} rekordot nem vontunk össze: azonos szezon/dátum/irányított csapatpár mellett eltérő HT/FT eredmény vagy többszörös egyezés merült fel.`);for(let i=0;i<rows.length;i++){if(rows[i][3]!=="pct")continue;const vals=stats.map(x=>x.metrics[i][2]?100*x.metrics[i][1]/x.metrics[i][2]:null).filter(Number.isFinite);if(vals.length>1&&Math.max(...vals)-Math.min(...vals)>=0.1)discrepancies.push(`${rows[i][0]}: ${stats.map(x=>`${x.name} ${x.metrics[i][2]?f2(100*x.metrics[i][1]/x.metrics[i][2])+"%":"n/a"}`).join(" · ")} — eltérés ${f2(Math.max(...vals)-Math.min(...vals))} százalékpont.`)}
+ const mobileStatCard=(r)=>{const i=rows.indexOf(r);return `<article class="mobile-stat-card"><h4>${esc(r[0])}</h4><div class="mobile-provider-grid">${cols.map(x=>`<div class="mobile-provider-stat"><span>${esc(x.name)}</span>${metricCell(x.metrics[i])}</div>`).join("")}</div></article>`};const priorityNames=["Történeti meccsek","Hazai győzelem","Döntetlen","Vendég győzelem","BTTS igen","Over 2.5","Összgól átlag"],priorityStats=rows.filter(r=>priorityNames.includes(r[0])),otherStats=rows.filter(r=>!priorityNames.includes(r[0])),mobileStats=priorityStats.map(mobileStatCard).join(""),mobileMore=otherStats.length?`<details class="mobile-more-stats"><summary>További ${otherStats.length} mutató megjelenítése</summary><div class="mobile-comparison">${otherStats.map(mobileStatCard).join("")}</div></details>`:"";return `<section class="pc unified"><h3>02 · Egységes szolgáltatói összehasonlítás</h3><p class="note">Leíró történeti elemzés; nem előrejelzés. A százalékok és átlagok minden szolgáltatónál ugyanazon definícióval készülnek.</p><div class="pair-meta"><span>Provider-rekord<b>${d.records.length}</b></span><span>Automatikusan eltávolított duplikátum<b>${Math.max(0,d.records.length-d.unique.length+d.unresolved.length)}</b></span><span>Egyedi / pooled rekord<b>${d.unique.length}</b></span><span>Feloldatlan vagy kétértelmű<b>${d.unresolved.length+d.ambiguous.length}</b></span></div><p class="note">${esc(status)} Azonosítatlan rekordok a kombinált pooled elemzésben megmaradnak; a kombinált értékek mögötti számláló/nevező minden mutatónál látható. A mintacímkék csak elemszámot írnak le, nem statisztikai bizonyítékot.</p><div class="wrap desktop-comparison"><table><thead>${header.slice(7,-8)}</thead><tbody>${body}</tbody></table></div><div class="mobile-comparison">${mobileStats}</div>${mobileMore}<h4>HT → FT átmeneti mátrix</h4><div class="pg">${list.map(x=>`<div><strong>${esc(x.name)}</strong>${transition(x.L)}</div>`).join("")}<div><strong>Kombinált (${d.unique.length} egyedi/pooled sor)</strong>${transition(d.unique)}</div></div><h4>Szolgáltatói eltérések (ellenőrzésre, nem automatikus hibaminősítés)</h4><ul>${(discrepancies.length?discrepancies:["A kiválasztott mutatókban nincs mérhető eltérés, vagy nincs elegendő adat."]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="pair-actions"><button type="button" data-pair-export="json">Összehasonlítás JSON export</button><button type="button" data-pair-export="csv">Összehasonlítás CSV export</button><button type="button" data-pair-export="matches">Felhasznált meccsek JSON</button></div><h4>Kombinált mérkőzések és források</h4><div class="wrap"><table><thead><tr><th>Szezon</th><th>Meccs#</th><th>Dátum</th><th>Hazai</th><th>Vendég</th><th>HT</th><th>FT</th><th>Forrás(ok)</th><th>Dedup státusz</th></tr></thead><tbody>${d.unique.map(m=>`<tr><td>${esc(m.s)}</td><td>${esc(m.no)}</td><td>${esc(m.t||"—")}</td><td>${esc(m.h)}</td><td>${esc(m.a)}</td><td>${m.hth}-${m.hta}</td><td>${m.fth}-${m.fta}</td><td>${esc((m._providers||[m._provider]).join(", "))}</td><td>${m._providerRecords?.length>1?"egyezés deduplikálva":d.unresolved.includes(m)?"feloldatlan — pooled":"egyedi/azonosító hiányos"}</td></tr>`).join("")}</tbody></table></div></section>`}
+function pairCard(name,k,L,kh,ka){if(!R[k])return`<div class="pc"><h3>${esc(name)}</h3><div class="note">Ehhez a szolgáltatóhoz nincs betöltött adat.</div></div>`;if(!L.length)return`<div class="pc"><h3>${esc(name)}</h3><div class="note">Nincs jogosult történeti meccs az aktuális párosításhoz és szűrőkhöz. Ez nem 0%-os eredmény.</div></div>`;const st=pairStats(L),fmt=m=>m[3]==="pct"?f2(100*m[1]/m[2])+"%":m[3]==="avg"?f2(m[1]/m[2]):m[1];return`<div class="pc"><h3>${esc(name)}</h3><div class="note">${L.length} meccs · ${SAMPLE(L.length)}</div><h4>Mérkőzések</h4><div class="wrap"><table><thead><tr><th>Szezon</th><th>Meccs#</th><th>Dátum</th><th>Hazai</th><th>Vendég</th><th>HT</th><th>FT</th><th>HT kimenet</th><th>FT kimenet</th><th>Forrás</th></tr></thead><tbody>${L.map(m=>`<tr><td>${esc(m.s)}</td><td>${esc(m.no)}</td><td>${esc(m.t||"—")}</td><td>${esc(m.h)}</td><td>${esc(m.a)}</td><td>${m.hth}-${m.hta}</td><td><b>${m.fth}-${m.fta}</b></td><td>${outcome(m.hth,m.hta)}</td><td>${outcome(m.fth,m.fta)}</td><td>${esc(m.source_file||name)}</td></tr>`).join("")}</tbody></table></div><h4>Leíró statisztika</h4><div class="wrap"><table><thead><tr><th>Mutató</th><th>Érték</th><th>Számláló/nevező</th><th>Minta</th></tr></thead><tbody>${st.metrics.map(m=>`<tr><td>${esc(m[0])}</td><td>${m[2]?fmt(m):"—"}</td><td>${m[1]} / ${m[2]}</td><td>${SAMPLE(m[2])}</td></tr>`).join("")}</tbody></table></div><h4>HT → FT átmenetek</h4>${transition(L)}</div>`}
+
+function showPair(){const h=$("#mh").value,a=$("#ma").value,pg=$("#pg"),inf=$("#minfo");if(!h||!a){pg.innerHTML="";inf.textContent="Válassz hazai és vendég csapatot.";return}if(tkey(h)===tkey(a)){pg.innerHTML="";inf.textContent="A hazai és vendég csapat nem lehet ugyanaz.";return}if(!PROV.some(([k])=>R[k])){pg.innerHTML="";inf.textContent="Előbb tölts fel legalább egy szolgáltatói adatfájlt.";return}
+ const all=PROV.flatMap(([k])=>R[k]?R[k].V.ok.filter(m=>tkey(m.h)===tkey(h)&&tkey(m.a)===tkey(a)):[]),seasons=[...new Set(all.map(m=>String(m.s)))].sort((x,y)=>Number(x)-Number(y));const sel=$("#pairSeason"),keep=sel.value;sel.innerHTML='<option value="all">Minden szezon</option>'+seasons.map(x=>`<option value="${esc(x)}">${esc(x)}. szezon</option>`).join("");if(seasons.includes(keep))sel.value=keep;else sel.value="all";
+ const picks=PROV.map(([k,name])=>({id:k,name,L:filteredPair((R[k]?.V.ok||[]).filter(m=>tkey(m.h)===tkey(h)&&tkey(m.a)===tkey(a)))}));inf.textContent=`${h} → ${a} · közös szűrő: ${sel.value==="all"?"minden szezon":sel.value+". szezon"}, ${$("#pairLast").selectedOptions[0].text}`;pg.innerHTML=matchingStatsPanel(picks)+unifiedPanel(picks.filter(x=>R[x.id]))+picks.map(x=>pairCard(x.name,x.id,x.L,tkey(h),tkey(a))).join("");pg.dataset.pair=JSON.stringify({h,a,picks});}
+
+function openPair(){const l=mdlTeams();fillSel("#mh",l);fillSel("#ma",l);const dlg=$("#mdl");if(!dlg.open)dlg.showModal();showPair()}
+function closePair(){const dlg=$("#mdl");if(dlg.open)dlg.close()}
+$("#openPair").onclick=openPair;$("#mdlX").onclick=closePair;$("#mdlDone").onclick=closePair;
+$("#mdl").addEventListener("click",e=>{if(e.target===$("#mdl"))closePair()});
+function onPairTeamChange(changed,other){const a=$("#mh"),b=$("#ma");if(a.value&&b.value&&tkey(a.value)===tkey(b.value)){changed.value="";showPair();$("#minfo").textContent="Ugyanaz a csapat nem választható hazai és vendég csapatként is.";return}showPair()}
+$("#mh").onchange=()=>onPairTeamChange($("#mh"),$("#ma"));$("#ma").onchange=()=>onPairTeamChange($("#ma"),$("#mh"));$("#pairSeason").onchange=showPair;$("#pairLast").onchange=showPair;
+$("#pg").addEventListener("click",e=>{const b=e.target.closest("[data-pair-export]");if(!b)return;const state=JSON.parse($("#pg").dataset.pair||"{}");const picks=state.picks||[],lists=picks.map(x=>({id:x.id,name:x.name,L:x.L.map(i=>R[x.id]?.V.ok.find(m=>m.i===i.i)).filter(Boolean)})),dedup=pairDedup(lists),stats=lists.map(x=>({provider_id:x.id,provider:x.name,...pairStats(x.L)})),payload={pair:state.h+" → "+state.a,filters:{season:$("#pairSeason").value,last:$("#pairLast").value},provider_records:dedup.records.length,unique_or_pooled:dedup.unique.length,unresolved:dedup.unresolved.length,ambiguous:dedup.ambiguous.length,deduplication:dedup.canDedup?"date+season+directed teams, score-verified":"pooled; incomplete identity fields",statistics:stats,combined:pairStats(dedup.unique),matches:dedup.unique,audit:AUDIT};if(b.dataset.pairExport==="matches")downloadFile("winmix_pair_matches.json",JSON.stringify(payload,null,2),"application/json");else if(b.dataset.pairExport==="json")downloadFile("winmix_pair_comparison.json",JSON.stringify(payload,null,2),"application/json");else{const rows=[...["provider_records","unique_or_pooled","unresolved"].map(k=>({mutato:k,ertek:payload[k]})),...stats.flatMap(x=>x.metrics.map(m=>({mutato:m[0],provider:x.provider,szamlalo:m[1],nevezo:m[2],ertek:m[3]==="pct"?f2(100*m[1]/m[2])+"%":m[3]==="avg"?f2(m[1]/m[2]):m[1]})))];const allStats=[...stats,{provider_id:"combined",provider:"Kombinált",...pairStats(dedup.unique)}];const csvRows=[...["provider_records","unique_or_pooled","unresolved"].map(k=>({mutato:k,ertek:payload[k]})),...allStats.flatMap(x=>x.metrics.map(m=>({mutato:m[0],provider:x.provider,szamlalo:m[1],nevezo:m[2],ertek:m[3]==="pct"?f2(100*m[1]/m[2])+"%":m[3]==="avg"?f2(m[1]/m[2]):m[1]})))];const cols=["mutato","provider","szamlalo","nevezo","ertek"],q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';downloadFile("winmix_pair_comparison.csv","\uFEFF"+cols.join(",")+"\r\n"+csvRows.map(r=>cols.map(c=>q(r[c])).join(",")).join("\r\n"),"text/csv;charset=utf-8")}});
+$("#msw").onclick=()=>{const h=$("#mh").value;$("#mh").value=$("#ma").value;$("#ma").value=h;showPair()};
+
+draw();
+</script></body></html> 
